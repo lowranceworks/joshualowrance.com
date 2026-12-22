@@ -36,39 +36,27 @@ jobs:
 
       - name: Smoke test container
         run: |
-          docker run -d \
-            --name joshualowrance-com \
-            -p 3000:3000 \
-            --memory=256m \
-            --cpus=0.5 \
-            ${{ env.IMAGE }}:${{ github.sha }}
+          docker run -d --name site -p 8080:8080 --memory=64m --cpus=0.25 ${{ env.IMAGE }}:${{ github.sha }}
+          trap 'docker logs site; docker rm -f site' EXIT
 
-          # Wait for container to be ready
-          echo "Waiting for container to start..."
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:3000 > /dev/null 2>&1; then
-              echo "Container is healthy"
-              break
-            fi
-            if [ "$i" = "30" ]; then
-              echo "Container failed to start"
-              docker logs joshualowrance-com
-              exit 1
-            fi
-            sleep 2
+            curl -sf http://localhost:8080/healthz > /dev/null && break
+            [ "$i" = "30" ] && { echo "Container failed to start"; exit 1; }
+            sleep 1
           done
 
-          # Verify response
-          STATUS=$(curl -o /dev/null -s -w '%{http_code}' http://localhost:3000)
-          if [ "$STATUS" != "200" ]; then
-            echo "Health check failed with status $STATUS"
-            docker logs joshualowrance-com
-            exit 1
-          fi
-
+          expect() { # host path status
+            got=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $1" "http://localhost:8080$2")
+            [ "$got" = "$3" ] || { echo "$1$2: expected $3, got $got"; exit 1; }
+            echo "$1$2 -> $got"
+          }
+          expect joshualowrance.com / 200
+          expect joshualowrance.com /resume 200
+          expect joshualowrance.com /joshua-lowrance-resume.pdf 200
+          expect joshualowrance.com /does-not-exist 404
+          expect resume.joshualowrance.com / 200
+          expect lowranceworks.com /anything 301
           echo "Smoke test passed"
-          docker stop joshualowrance-com
-          docker rm joshualowrance-com
 
       - name: Push image
         run: |

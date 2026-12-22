@@ -1,0 +1,323 @@
+---
+import "../styles/global.css";
+import { certifications, experience, person, projects, skills, summary } from "../data/profile";
+
+const pdf = "/joshua-lowrance-resume.pdf";
+const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{person.name}, {person.title} | Resume</title>
+    <meta name="description" content={summary} />
+    <link rel="canonical" href={person.resumeUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (() => {
+        const saved = localStorage.getItem("theme");
+        const light = saved ? saved === "light" : matchMedia("(prefers-color-scheme: light)").matches;
+        document.documentElement.classList.toggle("light", light);
+      })();
+    </script>
+  </head>
+  <body>
+    <nav class="toolbar" aria-label="Resume actions">
+      <a href="https://joshualowrance.com/">joshualowrance.com</a>
+      <div>
+        <a class="button button-solid" href={pdf} download>Download PDF</a>
+        <button class="button" type="button" data-print>Print</button>
+      </div>
+    </nav>
+
+    <main class="sheet">
+      <header class="top">
+        <div>
+          <h1>{person.name}</h1>
+          <p class="title">{person.title}</p>
+        </div>
+        <ul class="contact">
+          <li>{person.location}</li>
+          <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
+          <li><a href={`https://${person.site}`}>{person.site}</a></li>
+          <li><a href={person.github}>{strip(person.github)}</a></li>
+          <li><a href={person.linkedin}>{strip(person.linkedin)}</a></li>
+        </ul>
+      </header>
+
+      <section>
+        <p class="summary">{summary}</p>
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <dl class="skills">
+          {
+            skills.map((g) => (
+              <div>
+                <dt>{g.label}</dt>
+                <dd>{g.items.join(", ")}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        {
+          experience.map((job) => (
+            <article class="job">
+              <div class="job-head">
+                <h3>
+                  {job.role}, <span>{job.company}</span>
+                </h3>
+                <p class="dates">
+                  {job.start} to {job.end}
+                </p>
+              </div>
+              {job.context && <p class="context">{job.context}</p>}
+              <ul>{job.bullets.map((b) => <li>{b}</li>)}</ul>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Projects</h2>
+        {
+          projects.map((p) => (
+            <article class="job">
+              <div class="job-head">
+                <h3>
+                  {p.name}, <span>{p.role}</span>
+                </h3>
+                <p class="dates">{p.period}</p>
+              </div>
+              <ul>{p.bullets.map((b) => <li>{b}</li>)}</ul>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Certification</h2>
+        {
+          certifications.map((c) => (
+            <p class="cert">
+              {c.name}, {c.date}. Credential ID {c.id}
+            </p>
+          ))
+        }
+      </section>
+    </main>
+
+    <script>
+      document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    font-size: 1rem;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem;
+    font-size: 0.95rem;
+  }
+  .toolbar div {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .toolbar button {
+    font: inherit;
+    font-weight: 500;
+    font-size: 0.95rem;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  /* The sheet is always paper-colored so screen and PDF match. */
+  .sheet {
+    --ink: #17222c;
+    --soft: #4d5965;
+    --accent: #7d5a0e;
+    --line: #d6d9dc;
+    max-width: 52rem;
+    margin: 0 auto 4rem;
+    padding: 3.25rem 3.5rem;
+    background: #fdfdfb;
+    color: var(--ink);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 40px rgb(0 0 0 / 0.25);
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+  .sheet a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .sheet a:hover {
+    color: var(--accent);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    align-items: flex-end;
+    padding-bottom: 1.1rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  h1 {
+    font-size: 2.35rem;
+    line-height: 1;
+  }
+  .title {
+    margin-top: 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.15rem;
+    color: var(--accent);
+  }
+  .contact {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: right;
+    font-size: 0.85rem;
+    color: var(--soft);
+    line-height: 1.55;
+  }
+  section {
+    margin-top: 1.35rem;
+  }
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+    padding-bottom: 0.3rem;
+    margin-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .summary {
+    font-size: 0.97rem;
+  }
+  .skills {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 12.5rem 1fr;
+    gap: 1rem;
+  }
+  .skills dt {
+    font-weight: 600;
+  }
+  .skills dd {
+    margin: 0;
+    color: var(--soft);
+  }
+  .job + .job {
+    margin-top: 1rem;
+  }
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  h3 {
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+  h3 span {
+    font-weight: 400;
+  }
+  .dates {
+    flex: none;
+    font-size: 0.85rem;
+    color: var(--soft);
+  }
+  .context {
+    font-size: 0.85rem;
+    color: var(--soft);
+    font-style: italic;
+  }
+  .job ul {
+    margin: 0.35rem 0 0;
+    padding-left: 1.1rem;
+  }
+  .job li + li {
+    margin-top: 0.2rem;
+  }
+  .job li::marker {
+    color: var(--accent);
+  }
+  .cert {
+    color: var(--ink);
+  }
+
+  @media (max-width: 40rem) {
+    .sheet {
+      padding: 2rem 1.25rem;
+      border-radius: 0;
+    }
+    .top,
+    .job-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .contact {
+      text-align: left;
+    }
+    .skills div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .toolbar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @page {
+    size: Letter;
+    margin: 0.5in 0.55in;
+  }
+  @media print {
+    body {
+      background: #fff;
+    }
+    .toolbar {
+      display: none;
+    }
+    .sheet {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      font-size: 9.6pt;
+    }
+    .job,
+    .skills div {
+      break-inside: avoid;
+    }
+    h2 {
+      break-after: avoid;
+    }
+  }
+</style>

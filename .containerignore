@@ -1,6 +1,5 @@
 node_modules
-.next
+dist
+.astro
 .git
 .github
-*.md
-!README.md

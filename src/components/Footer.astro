@@ -1,0 +1,38 @@
+---
+import { person } from "../data/profile";
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="page inner">
+    <p>&copy; {year} {person.name}. Built with Astro and three.js.</p>
+    <ul>
+      <li><a href={`mailto:${person.email}`}>Email</a></li>
+      <li><a href={person.github}>GitHub</a></li>
+      <li><a href={person.linkedin}>LinkedIn</a></li>
+      <li><a href="/rss.xml">RSS</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    padding-block: 2rem 2.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    justify-content: space-between;
+  }
+  ul {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

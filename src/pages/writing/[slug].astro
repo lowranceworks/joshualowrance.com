@@ -1,0 +1,31 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Article from "../../layouts/Article.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts", (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: post }));
+}
+
+type Props = CollectionEntry<"posts">;
+const post = Astro.props;
+const { Content } = await render(post);
+const fmt = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+const words = post.body?.split(/\s+/).length ?? 0;
+const minutes = Math.max(1, Math.round(words / 230));
+---
+
+<Article title={post.data.title} description={post.data.description} backHref="/writing" backLabel="All writing">
+  <p slot="meta" class="meta">
+    <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>, {minutes} min read
+  </p>
+  <Content />
+</Article>
+
+<style>
+  .meta {
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+</style>

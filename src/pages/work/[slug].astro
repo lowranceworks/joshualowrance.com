@@ -1,0 +1,36 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Article from "../../layouts/Article.astro";
+
+export async function getStaticPaths() {
+  const work = await getCollection("work");
+  return work.map((entry) => ({ params: { slug: entry.id }, props: entry }));
+}
+
+type Props = CollectionEntry<"work">;
+const entry = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<Article title={d.title} description={d.summary} kicker={d.role} backHref="/#work" backLabel="Back to selected work">
+  <div slot="meta" class="meta">
+    <span class="status" data-status={d.status}>{d.status === "running" ? "Running" : "Building"}, {d.period}</span>
+    <ul class="tags" aria-label="Stack">{d.stack.map((s) => <li>{s}</li>)}</ul>
+    {d.repo && <a href={d.repo}>View the repository on GitHub</a>}
+    {d.private && !d.repo && <span class="private">Private repository</span>}
+  </div>
+  <Content />
+</Article>
+
+<style>
+  .meta {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+  }
+  .private {
+    color: var(--muted);
+  }
+</style>
