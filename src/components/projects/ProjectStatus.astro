@@ -1,0 +1,16 @@
+---
+// A project's status as a Helios Badge. On cards it renders only for
+// statuses marked `onCard` (see src/data/projects.ts); in a project's own
+// metadata it always renders.
+import { projectStatuses, type ProjectStatus } from "../../data/projects";
+
+interface Props {
+  status?: ProjectStatus;
+  context?: "card" | "detail";
+}
+const { status, context = "card" } = Astro.props;
+const info = status ? projectStatuses[status] : undefined;
+const show = info && (context === "detail" || info.onCard);
+---
+
+{show && <span class:list={["badge", info.tone !== "neutral" && `badge--${info.tone}`]}>{info.label}</span>}

@@ -1,5 +1,6 @@
 ---
 import Base from "./Base.astro";
+import PageHeader from "../components/ui/PageHeader.astro";
 
 interface Props {
   title: string;
@@ -7,19 +8,18 @@ interface Props {
   kicker?: string;
   backHref: string;
   backLabel: string;
+  jsonLd?: Record<string, unknown>;
 }
-const { title, description, kicker, backHref, backLabel } = Astro.props;
+const { title, description, kicker, backHref, backLabel, jsonLd } = Astro.props;
 ---
 
-<Base title={title} description={description} type="article">
-  <article class="page article">
-    <a class="back" href={backHref}>{backLabel}</a>
-    <header>
-      {kicker && <p class="kicker">{kicker}</p>}
-      <h1>{title}</h1>
-      <p class="description">{description}</p>
+<Base title={title} description={description} type="article" jsonLd={jsonLd}>
+  <article class="container container--narrow page-body">
+    <PageHeader title={title} description={description} backHref={backHref} backLabel={backLabel}>
+      {kicker && <p slot="eyebrow" class="site-typography-label">{kicker}</p>}
       <slot name="meta" />
-    </header>
+    </PageHeader>
+    <slot name="figure" />
     <div class="prose">
       <slot />
     </div>
@@ -27,31 +27,9 @@ const { title, description, kicker, backHref, backLabel } = Astro.props;
 </Base>
 
 <style>
-  .article {
-    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 8vw, 6rem);
-  }
-  .back {
-    display: inline-block;
-    margin-bottom: 2.5rem;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-  header {
-    max-width: 48rem;
-    margin-bottom: 3rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--rule);
-  }
-  .kicker {
-    color: var(--brass);
-    margin-bottom: 0.75rem;
-  }
-  h1 {
-    font-size: clamp(2.25rem, 5vw, 3.6rem);
-  }
-  .description {
-    margin-top: 1rem;
-    font-size: 1.2rem;
-    color: var(--muted);
+  article :global(.page-header) {
+    padding-bottom: var(--site-space-32);
+    margin-bottom: var(--site-space-48);
+    border-bottom: 1px solid var(--site-color-divider);
   }
 </style>

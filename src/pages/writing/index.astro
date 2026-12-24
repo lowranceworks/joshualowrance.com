@@ -1,50 +1,37 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import WritingSearch from "../../components/WritingSearch.astro";
+import PageHeader from "../../components/ui/PageHeader.astro";
+import SectionHeader from "../../components/ui/SectionHeader.astro";
+import { writingDescription } from "../../data/writing";
 
+// Drafts never reach the listing or the search index.
 const posts = (await getCollection("posts", (p) => !p.data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 const notes = await getCollection("notes");
-const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 ---
 
-<Base title="Writing" description="Posts on Kubernetes, homelab infrastructure, and a few things that aren't either.">
-  <div class="page wrap">
-    <header class="section-head">
-      <h1>Writing</h1>
-      <p>Mostly Kubernetes and the homelab. Some of it is about keyboards and money.</p>
-    </header>
+<Base title="Writing" description={writingDescription}>
+  <div class="container page-body">
+    <PageHeader title="Writing" description={writingDescription} />
 
-    <div class="filter" role="group" aria-label="Filter posts" hidden data-filter>
-      <button type="button" aria-pressed="true" data-mode="all">All</button>
-      <button type="button" aria-pressed="false" data-mode="professional">Engineering</button>
-      <button type="button" aria-pressed="false" data-mode="personal">Personal</button>
-    </div>
-
-    <ul class="posts">
-      {
-        posts.map((p) => (
-          <li data-mode={p.data.mode}>
-            <time datetime={p.data.date.toISOString()}>{fmt.format(p.data.date)}</time>
-            <div>
-              <a href={`/writing/${p.id}`}>{p.data.title}</a>
-              <p>{p.data.description}</p>
-              <ul class="tags">{p.data.topics.map((t) => <li>{t}</li>)}</ul>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
+    <WritingSearch posts={posts} />
 
     <section class="notes" aria-labelledby="notes-heading">
-      <h2 id="notes-heading">Runbooks</h2>
-      <p class="sub">Step-by-step procedures that live next to the code they operate.</p>
-      <ul>
+      <SectionHeader
+        id="notes-heading"
+        title="Guides"
+        description="Step-by-step procedures that live next to the code they operate."
+      />
+      <ul class="list-reset stack stack--24">
         {
           notes.map((n) => (
-            <li>
-              <a href={n.data.url}>{n.data.title}</a>
+            <li class="stack stack--4">
+              <a class="link-title note-title" href={n.data.url}>
+                {n.data.title}
+              </a>
               <p>{n.data.description}</p>
             </li>
           ))
@@ -55,110 +42,17 @@ const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", y
 </Base>
 
 <style>
-  .wrap {
-    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 8vw, 6rem);
-  }
-  h1 {
-    font-size: clamp(2.5rem, 5vw, 3.6rem);
-  }
-  .filter {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 2.5rem;
-  }
-  .filter:not([hidden]) {
-    display: flex;
-  }
-  .filter button {
-    font: inherit;
-    font-size: 0.9rem;
-    padding: 0.45rem 0.9rem;
-    border: 1px solid var(--rule);
-    border-radius: 3px;
-    background: none;
-    color: var(--muted);
-    cursor: pointer;
-  }
-  .filter button[aria-pressed="true"] {
-    border-color: var(--brass);
-    color: var(--text);
-  }
-  .posts {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 2.25rem;
-  }
-  .posts > li {
-    display: grid;
-    grid-template-columns: 9rem minmax(0, 1fr);
-    gap: 2rem;
-  }
-  .posts > li[hidden] {
-    display: none;
-  }
-  time {
-    color: var(--muted);
-    font-size: 0.95rem;
-    padding-top: 0.2rem;
-  }
-  .posts a {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.5rem;
-    text-decoration: none;
-  }
-  .posts p {
-    color: var(--muted);
-    margin: 0.35rem 0 0.6rem;
-    max-width: 44rem;
-  }
   .notes {
-    margin-top: 5rem;
-    padding-top: 2.5rem;
-    border-top: 1px solid var(--rule);
+    margin-top: var(--site-space-64);
+    padding-top: var(--site-space-48);
+    border-top: 1px solid var(--site-color-divider);
   }
-  .notes h2 {
-    font-size: 1.75rem;
-  }
-  .sub {
-    color: var(--muted);
-    margin-top: 0.5rem;
-  }
-  .notes ul {
-    margin: 1.75rem 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 1.25rem;
-  }
-  .notes a {
-    font-weight: 500;
+  .note-title {
+    font-weight: var(--hds-typography-font-weight-semibold);
   }
   .notes p {
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-  @media (max-width: 44rem) {
-    .posts > li {
-      grid-template-columns: 1fr;
-      gap: 0.3rem;
-    }
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
   }
 </style>
-
-<script>
-  // Without JavaScript every post is listed, so the filter only appears when it works.
-  const group = document.querySelector<HTMLElement>("[data-filter]");
-  const buttons = group ? [...group.querySelectorAll<HTMLButtonElement>("button")] : [];
-  const items = [...document.querySelectorAll<HTMLElement>(".posts > li")];
-  if (group) group.hidden = false;
-  for (const button of buttons) {
-    button.addEventListener("click", () => {
-      const mode = button.dataset.mode;
-      for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
-      for (const item of items) item.hidden = mode !== "all" && item.dataset.mode !== mode;
-    });
-  }
-</script>

@@ -1,0 +1,731 @@
+/*
+ * Shared UI components: native-HTML implementations of Helios component specs
+ * (Button, Link, Tag, BadgeCount, Card, Dropdown, Modal, Form controls, Alert,
+ * DismissButton), built only from --hds-* component/semantic tokens and the
+ * --site-* scale. Global, not scoped, because client scripts and Markdown
+ * render some of this markup. Page-specific styling stays in each .astro file.
+ */
+
+/* Icons (Helios Flight icons, inlined by components/ui/Icon.astro). */
+.icon {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.icon--24 {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------------------------------------------------------------------------
+   Button: Helios Button (primary, secondary; medium, large)
+   ------------------------------------------------------------------------ */
+
+.button {
+  position: relative;
+  display: inline-flex;
+  gap: var(--hds-button-gap);
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hds-button-height-medium);
+  padding: var(--hds-button-padding-vertical-medium) var(--hds-button-padding-horizontal-medium);
+  border: var(--hds-button-border-width) solid transparent;
+  border-radius: var(--hds-button-border-radius);
+  font-family: var(--hds-typography-font-stack-text);
+  font-size: var(--hds-button-typography-font-size-medium);
+  line-height: var(--hds-button-typography-line-height-medium);
+  /* Helios renders button text at regular weight on purpose (HDS-2099). */
+  font-weight: var(--hds-typography-font-weight-regular);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.button--large {
+  min-height: var(--hds-button-height-large);
+  padding: var(--hds-button-padding-vertical-large) var(--hds-button-padding-horizontal-large);
+  font-size: var(--hds-button-typography-font-size-large);
+  line-height: var(--hds-button-typography-line-height-large);
+}
+
+.button--primary {
+  color: var(--hds-button-foreground-color-primary-default);
+  background-color: var(--hds-button-surface-color-primary-default);
+  border-color: var(--hds-button-border-color-primary-default);
+  box-shadow: var(--hds-elevation-low-box-shadow);
+}
+
+.button--primary:hover {
+  color: var(--hds-button-foreground-color-primary-hover);
+  background-color: var(--hds-button-surface-color-primary-hover);
+  border-color: var(--hds-button-border-color-primary-hover);
+}
+
+.button--primary:focus-visible {
+  color: var(--hds-button-foreground-color-primary-focus);
+  background-color: var(--hds-button-surface-color-primary-focus);
+  border-color: var(--hds-focus-color-action-internal);
+  outline: var(--site-focus-ring-control);
+  outline-offset: 2px;
+}
+
+.button--primary:active {
+  color: var(--hds-button-foreground-color-primary-active);
+  background-color: var(--hds-button-surface-color-primary-active);
+  border-color: var(--hds-button-border-color-primary-active);
+  box-shadow: none;
+}
+
+.button--secondary {
+  color: var(--hds-button-foreground-color-secondary-default);
+  background-color: var(--hds-button-surface-color-secondary-default);
+  border-color: var(--hds-button-border-color-secondary-default);
+  box-shadow: var(--hds-elevation-low-box-shadow);
+}
+
+.button--secondary:hover {
+  color: var(--hds-button-foreground-color-secondary-hover);
+  background-color: var(--hds-button-surface-color-secondary-hover);
+  border-color: var(--hds-button-border-color-secondary-hover);
+}
+
+.button--secondary:focus-visible {
+  color: var(--hds-button-foreground-color-secondary-focus);
+  background-color: var(--hds-button-surface-color-secondary-focus);
+  border-color: var(--hds-focus-color-action-internal);
+  outline: var(--site-focus-ring-control);
+  outline-offset: 0;
+}
+
+.button--secondary:active {
+  color: var(--hds-button-foreground-color-secondary-active);
+  background-color: var(--hds-button-surface-color-secondary-active);
+  border-color: var(--hds-button-border-color-secondary-active);
+  box-shadow: none;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  color: var(--hds-button-foreground-color-disabled);
+  background-color: var(--hds-button-surface-color-disabled);
+  border-color: var(--hds-button-border-color-disabled);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Busy (e.g. a form submitting): keep full contrast, signal the wait. */
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.button-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--site-space-16);
+}
+
+/* ---------------------------------------------------------------------------
+   Links: Helios Link::Inline (secondary) and Link::Standalone.
+   Plain <a> already renders as Link::Inline primary (base.css).
+   ------------------------------------------------------------------------ */
+
+.link-secondary {
+  color: var(--hds-foreground-color-strong);
+}
+
+.link-secondary:hover {
+  color: var(--hds-foreground-color-primary);
+}
+
+.link-secondary:active {
+  color: var(--hds-foreground-color-faint);
+}
+
+.link-standalone {
+  display: inline-flex;
+  gap: var(--hds-link-standalone-gap);
+  align-items: center;
+  width: fit-content;
+  padding-block: var(--hds-link-standalone-padding-vertical);
+  border-radius: var(--hds-border-radius-small);
+  font-family: var(--hds-typography-font-stack-text);
+  font-size: var(--hds-link-standalone-typography-font-size-medium);
+  line-height: var(--hds-link-standalone-typography-line-height-medium);
+  font-weight: var(--hds-typography-font-weight-regular);
+  color: var(--hds-foreground-color-action);
+  text-decoration: none;
+}
+
+.link-standalone > span {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.25s ease-in;
+}
+
+.link-standalone:hover > span {
+  text-decoration-color: currentColor;
+}
+
+.link-standalone:focus-visible {
+  outline: var(--site-focus-ring-control);
+  outline-offset: 2px;
+}
+
+.link-standalone--large {
+  font-size: var(--hds-link-standalone-typography-font-size-large);
+  line-height: var(--hds-link-standalone-typography-line-height-large);
+}
+
+.link-standalone--secondary {
+  color: var(--hds-foreground-color-strong);
+}
+
+.link-standalone--secondary:hover {
+  color: var(--hds-foreground-color-strong);
+}
+
+.link-standalone--secondary:active {
+  color: var(--hds-foreground-color-primary);
+}
+
+/* A heading-sized link to a detail page (post titles): strong text that
+   reveals the action color and underline on hover. Portfolio pattern. */
+.link-title {
+  color: var(--hds-foreground-color-strong);
+  text-decoration: none;
+}
+
+.link-title:hover {
+  color: var(--hds-foreground-color-action-hover);
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
+   Tag: Helios Tag (static and link). A pressed tag uses the inverted
+   high-contrast surface so the state reads in both themes.
+   ------------------------------------------------------------------------ */
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--site-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--site-space-4);
+  max-width: 100%;
+  padding: var(--hds-tag-padding-top) var(--hds-tag-padding-right) var(--hds-tag-padding-bottom)
+    var(--hds-tag-padding-left);
+  border: 1px solid var(--hds-tag-static-border-color);
+  border-radius: var(--hds-tag-border-radius);
+  background-color: var(--hds-tag-static-surface-color-default);
+  color: var(--hds-tag-static-foreground-color-default);
+  font-family: var(--hds-typography-font-stack-text);
+  font-size: var(--hds-tag-typography-font-size);
+  line-height: var(--hds-tag-typography-line-height);
+  font-weight: var(--hds-tag-typography-font-weight);
+  white-space: nowrap;
+}
+
+a.tag,
+button.tag {
+  border-color: var(--hds-tag-link-border-color-primary);
+  background-color: var(--hds-tag-link-surface-color-primary-default);
+  color: var(--hds-tag-link-foreground-color-primary-default);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.tag:hover,
+button.tag:hover {
+  background-color: var(--site-color-tag-link-surface-hover);
+  color: var(--hds-tag-link-foreground-color-primary-hover);
+}
+
+a.tag:active,
+button.tag:active {
+  background-color: var(--site-color-tag-link-surface-active);
+  color: var(--hds-tag-link-foreground-color-primary-active);
+}
+
+a.tag:focus-visible,
+button.tag:focus-visible {
+  outline: var(--site-focus-ring-control);
+  outline-offset: 2px;
+}
+
+.tag[aria-pressed="true"],
+.tag.is-selected {
+  border-color: var(--hds-surface-color-high-contrast);
+  background-color: var(--hds-surface-color-high-contrast);
+  color: var(--hds-foreground-color-high-contrast);
+}
+
+.tag[aria-pressed="true"]:hover,
+.tag.is-selected:hover {
+  background-color: var(--hds-surface-color-high-contrast);
+  color: var(--hds-foreground-color-high-contrast);
+}
+
+.tag .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* BadgeCount (neutral). */
+.badge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  padding: 0 var(--site-space-8);
+  border-radius: var(--hds-border-radius-rounded);
+  background: var(--hds-surface-color-strong);
+  color: var(--hds-foreground-color-strong);
+  font-size: var(--hds-typography-body-100-font-size);
+  line-height: var(--hds-typography-body-100-line-height);
+  font-weight: var(--hds-typography-font-weight-medium);
+}
+
+.badge-count--inverted {
+  background: var(--hds-surface-color-high-contrast);
+  color: var(--hds-foreground-color-high-contrast);
+}
+
+/* Badge: Helios Badge (medium, filled). Tones pair a status surface with its
+   "on-surface" foreground, the combination HDS documents as accessible. */
+.badge {
+  display: inline-flex;
+  flex: none;
+  gap: var(--hds-badge-gap-medium);
+  align-items: center;
+  min-height: var(--hds-badge-height-medium);
+  padding: var(--hds-badge-padding-vertical-medium) var(--hds-badge-padding-horizontal-medium);
+  border-radius: var(--hds-badge-border-radius);
+  background: var(--hds-surface-color-strong);
+  color: var(--hds-foreground-color-primary);
+  font-size: var(--hds-badge-typography-font-size-medium);
+  line-height: var(--hds-badge-typography-line-height-medium);
+  font-weight: var(--hds-typography-font-weight-medium);
+  white-space: nowrap;
+}
+
+.badge--highlight {
+  background: var(--hds-surface-color-highlight);
+  color: var(--hds-foreground-color-highlight-on-surface);
+}
+
+.badge--success {
+  background: var(--hds-surface-color-success);
+  color: var(--hds-foreground-color-success-on-surface);
+}
+
+/* IconTile (neutral): a framed icon that identifies an item, not an action. */
+.icon-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--hds-border-color-faint);
+  border-radius: var(--hds-border-radius-medium);
+  background: var(--hds-surface-color-faint);
+  color: var(--hds-foreground-color-strong);
+}
+
+/* ---------------------------------------------------------------------------
+   Card: Helios Card::Container, level "base" with border.
+   ------------------------------------------------------------------------ */
+
+.card {
+  padding: var(--site-space-24);
+  border-radius: var(--hds-border-radius-medium);
+  background: var(--site-color-card-surface);
+  box-shadow: var(--site-color-card-shadow);
+}
+
+/* ---------------------------------------------------------------------------
+   Page and section headers (Helios PageHeader-like title blocks)
+   ------------------------------------------------------------------------ */
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-space-12);
+  max-width: var(--site-container-narrow-width);
+  margin-bottom: var(--site-space-48);
+}
+
+.page-header__actions {
+  margin-top: var(--site-space-12);
+}
+
+.section-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-space-8);
+  max-width: var(--site-container-narrow-width);
+  margin-bottom: var(--site-space-32);
+}
+
+.section-header p {
+  color: var(--hds-foreground-color-faint);
+}
+
+/* "View all …" link closing a section. */
+.section-more {
+  margin-top: var(--site-space-32);
+}
+
+/* ---------------------------------------------------------------------------
+   Timeline (home and experience pages)
+   ------------------------------------------------------------------------ */
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--site-space-4);
+}
+
+.timeline__when {
+  color: var(--hds-foreground-color-faint);
+  font-size: var(--hds-typography-body-200-font-size);
+  line-height: var(--hds-typography-body-200-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline__body {
+  position: relative;
+  padding-bottom: var(--site-space-32);
+}
+
+.timeline__item:last-child .timeline__body {
+  padding-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .timeline__item {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--site-space-32);
+  }
+
+  /* Center the date line (Body 200) on the title line (Display 300). */
+  .timeline__when {
+    padding-top: calc(
+      (
+          var(--hds-typography-display-300-font-size) * var(--hds-typography-display-300-line-height) -
+            var(--hds-typography-body-200-font-size) * var(--hds-typography-body-200-line-height)
+        ) / 2
+    );
+    text-align: right;
+  }
+
+  .timeline__body {
+    padding-left: var(--site-space-32);
+    border-left: 1px solid var(--site-color-divider);
+  }
+
+  /* Marker: a ring on the rail; filled for the current role. */
+  .timeline__body::before {
+    content: "";
+    position: absolute;
+    top: calc(
+      (var(--hds-typography-display-300-font-size) * var(--hds-typography-display-300-line-height) - var(--site-space-12)) / 2
+    );
+    left: calc(var(--site-space-12) / -2 - 0.5px);
+    width: var(--site-space-12);
+    height: var(--site-space-12);
+    border: 2px solid var(--site-color-marker);
+    border-radius: var(--hds-border-radius-rounded);
+    background: var(--hds-page-color-primary);
+  }
+
+  .timeline__item--current .timeline__body::before {
+    border-color: var(--site-color-marker-current);
+    background: var(--site-color-marker-current);
+  }
+
+  .timeline__item:last-child .timeline__body {
+    border-left-color: transparent;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Dropdown: Helios Dropdown content with checkmark list items
+   ------------------------------------------------------------------------ */
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown__content {
+  position: absolute;
+  top: calc(100% + var(--site-space-4));
+  right: 0;
+  z-index: var(--site-z-dropdown);
+  min-width: 12.5rem;
+  padding-block: var(--site-space-4);
+  border-radius: var(--hds-border-radius-medium);
+  background-color: var(--hds-surface-color-primary);
+  box-shadow: var(--hds-dropdown-box-shadow);
+}
+
+.dropdown__content[hidden] {
+  display: none;
+}
+
+.dropdown__title {
+  padding: var(--site-space-8) var(--site-space-16) var(--site-space-4);
+  color: var(--hds-foreground-color-faint);
+  font-size: var(--hds-typography-body-100-font-size);
+  line-height: var(--hds-typography-body-100-line-height);
+  font-weight: var(--hds-typography-font-weight-semibold);
+}
+
+.dropdown__item {
+  display: flex;
+  gap: var(--site-space-8);
+  align-items: center;
+  width: 100%;
+  padding: var(--site-space-8) var(--site-space-16);
+  border: 0;
+  background: var(--hds-dropdown-list-item-surface-color-action-default);
+  color: var(--hds-dropdown-list-item-foreground-color-action-default);
+  font-size: var(--hds-typography-body-200-font-size);
+  line-height: var(--hds-typography-body-200-line-height);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown__item:hover {
+  background: var(--hds-surface-color-interactive-hover);
+  color: var(--hds-dropdown-list-item-foreground-color-action-hover);
+}
+
+.dropdown__item:active {
+  color: var(--hds-dropdown-list-item-foreground-color-action-active);
+}
+
+.dropdown__item:focus-visible {
+  outline: none;
+  box-shadow: var(--hds-focus-ring-box-shadow-action);
+}
+
+.dropdown__item > span {
+  flex: 1;
+}
+
+.dropdown__check {
+  visibility: hidden;
+  color: var(--hds-foreground-color-action);
+}
+
+.dropdown__item[aria-pressed="true"] .dropdown__check {
+  visibility: visible;
+}
+
+/* ---------------------------------------------------------------------------
+   Modal: Helios Modal on a native <dialog> (showModal makes the page inert;
+   Escape closes it)
+   ------------------------------------------------------------------------ */
+
+.modal {
+  width: min(37.5rem, 95vw); /* Helios Modal medium: 600px */
+  max-height: 95dvh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--hds-border-radius-large);
+  background: var(--hds-surface-color-primary);
+  color: var(--hds-foreground-color-primary);
+  box-shadow: var(--hds-surface-overlay-box-shadow);
+}
+
+.modal::backdrop {
+  background: var(--site-color-backdrop);
+}
+
+.modal__header {
+  display: flex;
+  gap: var(--site-space-16);
+  align-items: flex-start;
+  padding: var(--hds-dialog-primitive-padding-vertical) var(--hds-dialog-primitive-padding-horizontal);
+  border-bottom: 1px solid var(--hds-border-color-primary);
+  background: var(--hds-surface-color-faint);
+}
+
+.modal__header > div {
+  flex: 1;
+}
+
+.modal__title {
+  font-family: var(--hds-typography-display-300-font-family);
+  font-size: var(--hds-typography-display-300-font-size);
+  line-height: var(--hds-typography-display-300-line-height);
+  letter-spacing: var(--hds-typography-display-300-letter-spacing);
+  font-weight: var(--hds-dialog-primitive-header-title-typography-font-weight);
+}
+
+.modal__description {
+  margin-top: var(--site-space-4);
+  color: var(--hds-foreground-color-faint);
+  font-size: var(--hds-typography-body-200-font-size);
+  line-height: var(--hds-typography-body-200-line-height);
+}
+
+.modal__body {
+  padding: var(--site-space-24);
+}
+
+.modal__footer {
+  display: flex;
+  gap: var(--site-space-16);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--hds-dialog-primitive-padding-vertical) var(--hds-dialog-primitive-padding-horizontal);
+  border-top: 1px solid var(--hds-border-color-primary);
+}
+
+/* No page scrolling behind an open modal. */
+html:has(.modal[open]) {
+  overflow: hidden;
+}
+
+/* Helios DismissButton, also used for other icon-only actions. */
+.dismiss-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--hds-dismiss-button-size);
+  height: var(--hds-dismiss-button-size);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--hds-border-radius-medium);
+  background: transparent;
+  color: var(--hds-dismiss-button-foreground-color-default);
+  cursor: pointer;
+}
+
+.dismiss-button:hover {
+  background: var(--hds-dismiss-button-surface-color-hover);
+}
+
+.dismiss-button:active {
+  background: var(--hds-dismiss-button-surface-color-active);
+  border-color: var(--hds-dismiss-button-border-color-active);
+  color: var(--hds-dismiss-button-foreground-color-active);
+}
+
+.dismiss-button:focus-visible {
+  outline: var(--site-focus-ring-control);
+  outline-offset: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Form: Helios Form::Field (label, control, error)
+   ------------------------------------------------------------------------ */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-space-4);
+  min-width: 0;
+}
+
+.form-label {
+  color: var(--hds-form-label-foreground-color);
+  font-size: var(--hds-form-label-typography-font-size);
+  line-height: var(--hds-form-label-typography-line-height);
+  font-weight: var(--hds-form-label-typography-font-weight);
+}
+
+.form-control {
+  width: 100%;
+  min-height: var(--hds-form-control-height);
+  padding: var(--hds-form-control-padding-vertical) var(--hds-form-control-padding-horizontal);
+  border: var(--hds-form-control-border-width) solid var(--hds-form-control-border-color-default);
+  border-radius: var(--hds-form-control-border-radius);
+  background-color: var(--hds-form-control-surface-color-default);
+  color: var(--hds-form-control-foreground-color-default);
+  box-shadow: var(--hds-elevation-inset-box-shadow);
+  /* Body 300 (16px) rather than Helios' Body 200: prevents iOS zoom on focus. */
+  font-size: var(--hds-typography-body-300-font-size);
+  line-height: var(--hds-typography-body-300-line-height);
+}
+
+.form-control::placeholder {
+  color: var(--site-color-placeholder);
+  opacity: 1;
+}
+
+.form-control:hover {
+  border-color: var(--hds-form-control-border-color-hover);
+}
+
+.form-control:focus-visible {
+  border-color: var(--hds-focus-color-action-internal);
+  outline: var(--site-focus-ring-control);
+  outline-offset: 0;
+}
+
+.form-control[aria-invalid="true"] {
+  border-color: var(--hds-form-control-border-color-invalid);
+}
+
+.form-control[aria-invalid="true"]:hover {
+  border-color: var(--hds-form-control-border-color-invalid-hover);
+}
+
+.form-control[aria-invalid="true"]:focus-visible {
+  border-color: var(--hds-focus-color-critical-internal);
+  outline-color: var(--hds-focus-color-critical-external);
+}
+
+textarea.form-control {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.form-error {
+  color: var(--hds-form-error-foreground-color);
+  font-size: var(--hds-form-error-typography-font-size);
+  line-height: var(--hds-form-error-typography-line-height);
+  font-weight: var(--hds-typography-font-weight-medium);
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
+/* Alert (inline, critical): Helios Alert colors. */
+.alert {
+  padding: var(--site-space-16);
+  border: 1px solid var(--hds-border-color-critical);
+  border-radius: var(--hds-border-radius-medium);
+  background: var(--hds-surface-color-critical);
+  color: var(--hds-foreground-color-strong);
+  font-size: var(--hds-typography-body-200-font-size);
+  line-height: var(--hds-typography-body-200-line-height);
+}
+
+.alert a {
+  color: inherit;
+}

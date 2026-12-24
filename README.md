@@ -1,11 +1,12 @@
 # joshualowrance.com
 
-Personal site and resume for Joshua Lowrance. Static [Astro](https://astro.build) site with one lazily loaded [three.js](https://threejs.org) scene, served by unprivileged nginx from a container.
+Personal site and resume for Joshua Lowrance. Static [Astro](https://astro.build) site, served by unprivileged nginx from a container.
 
 | Host | Serves |
 |---|---|
 | `joshualowrance.com` | The site |
-| `resume.joshualowrance.com` | The resume (`/resume`) at the root |
+| `joshualowrance.com/resume` | The resume |
+| `resume.joshualowrance.com` | Short address for the resume: 301 to `https://joshualowrance.com/resume` |
 | `www.joshualowrance.com`, `lowranceworks.com`, `www.lowranceworks.com` | 301 to `https://joshualowrance.com` |
 
 ```sh

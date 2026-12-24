@@ -1,0 +1,51 @@
+---
+// Title block for inner pages: optional back link, h1, description, actions.
+import Icon from "./Icon.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  backHref?: string;
+  backLabel?: string;
+  id?: string;
+}
+const { title, description, backHref, backLabel, id } = Astro.props;
+---
+
+<header class="page-header">
+  {
+    backHref && (
+      <a class="link-standalone link-standalone--secondary page-header__back" href={backHref}>
+        <Icon name="arrow-left" />
+        <span>{backLabel}</span>
+      </a>
+    )
+  }
+  <slot name="eyebrow" />
+  <div class="page-header__title">
+    <h1 id={id}>{title}</h1>
+    <slot name="title-extra" />
+  </div>
+  <slot name="subtitle" />
+  {description && <p class="site-typography-lede">{description}</p>}
+  <slot />
+  {
+    Astro.slots.has("actions") && (
+      <div class="button-set page-header__actions">
+        <slot name="actions" />
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .page-header__back {
+    margin-bottom: var(--site-space-12);
+  }
+  .page-header__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--site-space-8) var(--site-space-16);
+  }
+</style>

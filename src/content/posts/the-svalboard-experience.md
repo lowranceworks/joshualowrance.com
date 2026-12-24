@@ -2,7 +2,7 @@
 title: "The Svalboard Experience"
 date: "2026-04-01"
 description: "How the Svalboard became my daily driver — and retired my mouse for good."
-mode: personal
+category: tools-workflows
 topics: ["keyboards", "ergonomics", "svalboard"]
 ---
 

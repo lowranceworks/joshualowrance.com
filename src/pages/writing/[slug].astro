@@ -1,6 +1,8 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import Article from "../../layouts/Article.astro";
+import { articleJsonLd } from "../../data/seo";
+import { categoryLabel } from "../../data/writing";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts", (p) => !p.data.draft);
@@ -13,19 +15,33 @@ const { Content } = await render(post);
 const fmt = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const words = post.body?.split(/\s+/).length ?? 0;
 const minutes = Math.max(1, Math.round(words / 230));
+const category = categoryLabel(post.data.category);
 ---
 
-<Article title={post.data.title} description={post.data.description} backHref="/writing" backLabel="All writing">
+<Article
+  title={post.data.title}
+  description={post.data.description}
+  backHref="/writing"
+  backLabel="All writing"
+  jsonLd={articleJsonLd({
+    title: post.data.title,
+    description: post.data.description,
+    date: post.data.date,
+    path: `/writing/${post.id}`,
+    section: category,
+  })}
+>
   <p slot="meta" class="meta">
-    <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>, {minutes} min read
+    <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time> · {category} · {minutes} min read
   </p>
   <Content />
 </Article>
 
 <style>
   .meta {
-    margin-top: 1.25rem;
-    color: var(--muted);
-    font-size: 0.95rem;
+    margin-top: var(--site-space-4);
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
   }
 </style>

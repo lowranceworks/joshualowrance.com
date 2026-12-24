@@ -1,0 +1,223 @@
+/*
+ * Typography: Helios text styles (display, body, code) on the system font
+ * stack. Official helper classes (.hds-typography-*, .hds-font-weight-*,
+ * .hds-foreground-* …) come straight from the tokens package; the element
+ * defaults below map semantic headings to those styles.
+ */
+@import "@hashicorp/design-system-tokens/dist/products/css/helpers/typography.css";
+@import "@hashicorp/design-system-tokens/dist/products/css/helpers/color.css";
+
+body {
+  font-family: var(--hds-typography-font-stack-text);
+  font-size: var(--hds-typography-body-300-font-size);
+  line-height: var(--hds-typography-body-300-line-height);
+  font-weight: var(--hds-typography-font-weight-regular);
+}
+
+/* Heading defaults follow the Helios mapping: Display 500 → h1 … 100 → h5. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  color: var(--hds-foreground-color-strong);
+  text-wrap: balance;
+}
+
+h1 {
+  font-family: var(--hds-typography-display-500-font-family);
+  font-size: var(--hds-typography-display-500-font-size);
+  line-height: var(--hds-typography-display-500-line-height);
+  letter-spacing: var(--hds-typography-display-500-letter-spacing);
+  font-weight: var(--hds-typography-font-weight-bold);
+}
+
+h2 {
+  font-family: var(--hds-typography-display-400-font-family);
+  font-size: var(--hds-typography-display-400-font-size);
+  line-height: var(--hds-typography-display-400-line-height);
+  letter-spacing: var(--hds-typography-display-400-letter-spacing);
+  font-weight: var(--hds-typography-font-weight-semibold);
+}
+
+h3 {
+  font-family: var(--hds-typography-display-300-font-family);
+  font-size: var(--hds-typography-display-300-font-size);
+  line-height: var(--hds-typography-display-300-line-height);
+  letter-spacing: var(--hds-typography-display-300-letter-spacing);
+  font-weight: var(--hds-typography-font-weight-semibold);
+}
+
+h4 {
+  font-family: var(--hds-typography-display-200-font-family);
+  font-size: var(--hds-typography-display-200-font-size);
+  line-height: var(--hds-typography-display-200-line-height);
+  letter-spacing: var(--hds-typography-display-200-letter-spacing);
+  font-weight: var(--hds-typography-font-weight-semibold);
+}
+
+h5,
+h6 {
+  font-family: var(--hds-typography-display-100-font-family);
+  font-size: var(--hds-typography-display-100-font-size);
+  line-height: var(--hds-typography-display-100-line-height);
+  font-weight: var(--hds-typography-font-weight-medium);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--hds-typography-font-stack-code);
+}
+
+strong,
+b {
+  font-weight: var(--hds-typography-font-weight-semibold);
+}
+
+/* ---------------------------------------------------------------------------
+   Portfolio extensions (documented in docs/design-system.md)
+   ------------------------------------------------------------------------ */
+
+/* One step above Display 500, for the home page hero only. */
+.site-typography-display-600 {
+  font-family: var(--hds-typography-font-stack-display);
+  font-size: var(--site-typography-display-600-font-size);
+  line-height: var(--site-typography-display-600-line-height);
+  letter-spacing: var(--site-typography-display-600-letter-spacing);
+  font-weight: var(--hds-typography-font-weight-bold);
+}
+
+/* Introductory paragraph under a page title: Display 300 size, regular weight. */
+.site-typography-lede {
+  font-family: var(--hds-typography-font-stack-text);
+  font-size: var(--site-typography-lede-font-size);
+  line-height: var(--site-typography-lede-line-height);
+  color: var(--hds-foreground-color-faint);
+}
+
+/* Small uppercase label above a group (e.g. "Areas of focus"). */
+.site-typography-label {
+  font-family: var(--hds-typography-font-stack-text);
+  font-size: var(--hds-typography-body-100-font-size);
+  line-height: var(--hds-typography-body-100-line-height);
+  font-weight: var(--hds-typography-font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hds-foreground-color-faint);
+}
+
+/* ---------------------------------------------------------------------------
+   Long-form reading (posts, about page)
+   ------------------------------------------------------------------------ */
+
+.prose {
+  max-width: var(--site-measure);
+  font-size: var(--site-typography-prose-font-size);
+  line-height: var(--site-typography-prose-line-height);
+  color: var(--hds-foreground-color-primary);
+}
+
+.prose > * + * {
+  margin-top: var(--site-space-24);
+}
+
+.prose > :is(h2, h3, h4) {
+  margin-top: var(--site-space-48);
+}
+
+.prose > :is(h2, h3, h4) + * {
+  margin-top: var(--site-space-12);
+}
+
+.prose h1 {
+  margin-top: var(--site-space-48);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--site-space-24);
+}
+
+.prose li + li {
+  margin-top: var(--site-space-8);
+}
+
+.prose li::marker {
+  color: var(--hds-foreground-color-faint);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: var(--site-space-16);
+  border-left: 3px solid var(--hds-border-color-strong);
+  color: var(--hds-foreground-color-faint);
+}
+
+.prose :not(pre) > code {
+  font-size: 0.875em;
+  padding: 0.125em var(--site-space-4);
+  border-radius: var(--hds-border-radius-x-small);
+  background: var(--site-color-code-inline-surface);
+  color: var(--hds-foreground-color-strong);
+}
+
+/* Code blocks use the Helios CodeBlock tokens (dark in every theme). Shiki
+   inlines its own background, so it is overridden here. */
+.prose pre {
+  padding: var(--site-space-16);
+  overflow-x: auto;
+  border: 1px solid var(--hds-code-block-border-color-primary);
+  border-radius: var(--hds-border-radius-medium);
+  background-color: var(--hds-code-block-surface-color-primary) !important;
+  color: var(--hds-code-block-foreground-color-primary);
+  font-size: var(--hds-typography-code-200-font-size);
+  line-height: 1.5714; /* 22px: Code 200 size, relaxed for multi-line reading */
+  tab-size: 2;
+}
+
+.prose pre:focus-visible {
+  outline: var(--site-focus-ring-control);
+  outline-offset: 2px;
+}
+
+.prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--hds-typography-body-200-font-size);
+  line-height: var(--hds-typography-body-200-line-height);
+}
+
+.prose th,
+.prose td {
+  padding: var(--site-space-12) var(--site-space-16);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--site-color-divider);
+}
+
+.prose th {
+  font-weight: var(--hds-typography-font-weight-semibold);
+  color: var(--hds-foreground-color-strong);
+  background: var(--hds-surface-color-strong);
+}
+
+.prose img {
+  border-radius: var(--hds-border-radius-medium);
+}
+
+.prose hr {
+  margin-block: var(--site-space-48);
+  border: 0;
+  border-top: 1px solid var(--site-color-divider);
+}

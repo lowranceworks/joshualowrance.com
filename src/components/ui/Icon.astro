@@ -1,0 +1,98 @@
+---
+// Helios Flight icons (@hashicorp/flight-icons), inlined at build time.
+// To add an icon: add its name to src/data/icons.ts and import its 16px and
+// 24px SVGs here. Never add HashiCorp product or brand logos (hashicorp,
+// terraform, vault, …).
+import type { IconName } from "../../data/icons";
+import arrowLeft16 from "@hashicorp/flight-icons/svg/arrow-left-16.svg?raw";
+import arrowLeft24 from "@hashicorp/flight-icons/svg/arrow-left-24.svg?raw";
+import arrowRight16 from "@hashicorp/flight-icons/svg/arrow-right-16.svg?raw";
+import arrowRight24 from "@hashicorp/flight-icons/svg/arrow-right-24.svg?raw";
+import check16 from "@hashicorp/flight-icons/svg/check-16.svg?raw";
+import check24 from "@hashicorp/flight-icons/svg/check-24.svg?raw";
+import chevronDown16 from "@hashicorp/flight-icons/svg/chevron-down-16.svg?raw";
+import chevronDown24 from "@hashicorp/flight-icons/svg/chevron-down-24.svg?raw";
+import cloud16 from "@hashicorp/flight-icons/svg/cloud-16.svg?raw";
+import cloud24 from "@hashicorp/flight-icons/svg/cloud-24.svg?raw";
+import download16 from "@hashicorp/flight-icons/svg/download-16.svg?raw";
+import download24 from "@hashicorp/flight-icons/svg/download-24.svg?raw";
+import externalLink16 from "@hashicorp/flight-icons/svg/external-link-16.svg?raw";
+import externalLink24 from "@hashicorp/flight-icons/svg/external-link-24.svg?raw";
+import gitBranch16 from "@hashicorp/flight-icons/svg/git-branch-16.svg?raw";
+import gitBranch24 from "@hashicorp/flight-icons/svg/git-branch-24.svg?raw";
+import github16 from "@hashicorp/flight-icons/svg/github-16.svg?raw";
+import github24 from "@hashicorp/flight-icons/svg/github-24.svg?raw";
+import layers16 from "@hashicorp/flight-icons/svg/layers-16.svg?raw";
+import layers24 from "@hashicorp/flight-icons/svg/layers-24.svg?raw";
+import linkedin16 from "@hashicorp/flight-icons/svg/linkedin-16.svg?raw";
+import linkedin24 from "@hashicorp/flight-icons/svg/linkedin-24.svg?raw";
+import mail16 from "@hashicorp/flight-icons/svg/mail-16.svg?raw";
+import mail24 from "@hashicorp/flight-icons/svg/mail-24.svg?raw";
+import monitor16 from "@hashicorp/flight-icons/svg/monitor-16.svg?raw";
+import monitor24 from "@hashicorp/flight-icons/svg/monitor-24.svg?raw";
+import moon16 from "@hashicorp/flight-icons/svg/moon-16.svg?raw";
+import moon24 from "@hashicorp/flight-icons/svg/moon-24.svg?raw";
+import printer16 from "@hashicorp/flight-icons/svg/printer-16.svg?raw";
+import printer24 from "@hashicorp/flight-icons/svg/printer-24.svg?raw";
+import repeat16 from "@hashicorp/flight-icons/svg/repeat-16.svg?raw";
+import repeat24 from "@hashicorp/flight-icons/svg/repeat-24.svg?raw";
+import search16 from "@hashicorp/flight-icons/svg/search-16.svg?raw";
+import search24 from "@hashicorp/flight-icons/svg/search-24.svg?raw";
+import serverCluster16 from "@hashicorp/flight-icons/svg/server-cluster-16.svg?raw";
+import serverCluster24 from "@hashicorp/flight-icons/svg/server-cluster-24.svg?raw";
+import shieldCheck16 from "@hashicorp/flight-icons/svg/shield-check-16.svg?raw";
+import shieldCheck24 from "@hashicorp/flight-icons/svg/shield-check-24.svg?raw";
+import sparkle16 from "@hashicorp/flight-icons/svg/sparkle-16.svg?raw";
+import sparkle24 from "@hashicorp/flight-icons/svg/sparkle-24.svg?raw";
+import sun16 from "@hashicorp/flight-icons/svg/sun-16.svg?raw";
+import sun24 from "@hashicorp/flight-icons/svg/sun-24.svg?raw";
+import tag16 from "@hashicorp/flight-icons/svg/tag-16.svg?raw";
+import tag24 from "@hashicorp/flight-icons/svg/tag-24.svg?raw";
+import unlock16 from "@hashicorp/flight-icons/svg/unlock-16.svg?raw";
+import unlock24 from "@hashicorp/flight-icons/svg/unlock-24.svg?raw";
+import x16 from "@hashicorp/flight-icons/svg/x-16.svg?raw";
+import x24 from "@hashicorp/flight-icons/svg/x-24.svg?raw";
+
+const icons: Record<IconName, readonly [string, string]> = {
+  "arrow-left": [arrowLeft16, arrowLeft24],
+  "arrow-right": [arrowRight16, arrowRight24],
+  check: [check16, check24],
+  "chevron-down": [chevronDown16, chevronDown24],
+  cloud: [cloud16, cloud24],
+  download: [download16, download24],
+  "external-link": [externalLink16, externalLink24],
+  "git-branch": [gitBranch16, gitBranch24],
+  github: [github16, github24],
+  layers: [layers16, layers24],
+  linkedin: [linkedin16, linkedin24],
+  mail: [mail16, mail24],
+  monitor: [monitor16, monitor24],
+  moon: [moon16, moon24],
+  printer: [printer16, printer24],
+  repeat: [repeat16, repeat24],
+  search: [search16, search24],
+  "server-cluster": [serverCluster16, serverCluster24],
+  "shield-check": [shieldCheck16, shieldCheck24],
+  sparkle: [sparkle16, sparkle24],
+  sun: [sun16, sun24],
+  tag: [tag16, tag24],
+  unlock: [unlock16, unlock24],
+  x: [x16, x24],
+};
+
+export type { IconName };
+
+interface Props {
+  name: IconName;
+  size?: 16 | 24;
+  class?: string;
+}
+
+const { name, size = 16, class: className } = Astro.props;
+const svg = icons[name][size === 24 ? 1 : 0];
+const classes = ["icon", size === 24 && "icon--24", className].filter(Boolean).join(" ");
+// Decorative: the surrounding control or text carries the accessible name.
+const html = svg.replace("<svg ", `<svg class="${classes}" aria-hidden="true" focusable="false" `);
+---
+
+<Fragment set:html={html} />

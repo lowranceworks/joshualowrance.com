@@ -1,0 +1,29 @@
+---
+// Home page "Selected projects" section: featured projects from the projects
+// collection, in `order`, at most three. Renders nothing if none are featured.
+import Icon from "../ui/Icon.astro";
+import SectionHeader from "../ui/SectionHeader.astro";
+import ProjectGrid from "./ProjectGrid.astro";
+import { getFeaturedProjects } from "../../lib/projects";
+import { selectedProjectsIntro } from "../../data/projects";
+
+interface Props {
+  class?: string;
+}
+const projects = await getFeaturedProjects(3);
+---
+
+{
+  projects.length > 0 && (
+    <section id="projects" class:list={["section", Astro.props.class]} aria-labelledby="projects-heading">
+      <div class="container">
+        <SectionHeader id="projects-heading" title="Selected projects" description={selectedProjectsIntro} />
+        <ProjectGrid projects={projects} headingLevel={3} />
+        <a class="link-standalone section-more" href="/projects">
+          <span>View all projects</span>
+          <Icon name="arrow-right" />
+        </a>
+      </div>
+    </section>
+  )
+}

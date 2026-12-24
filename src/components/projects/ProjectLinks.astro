@@ -1,0 +1,63 @@
+---
+// External links for a project: website, repository, documentation. External
+// destinations are labeled with their host and marked with an icon; a note
+// explains a website that isn't serving the project yet. Visitors stay on
+// this site unless they choose to leave.
+import Icon from "../ui/Icon.astro";
+import type { Project } from "../../lib/projects";
+
+interface Props {
+  project: Project;
+}
+const { links, websiteNote, privateSource } = Astro.props.project.data;
+const host = (url: string) => new URL(url).host.replace(/^www\./, "");
+const path = (url: string) => {
+  const u = new URL(url);
+  return `${u.host.replace(/^www\./, "")}${u.pathname}`.replace(/\/$/, "");
+};
+const items = [
+  links.website && { label: "Website", text: host(links.website), href: links.website, note: websiteNote },
+  links.repository && { label: "Source", text: path(links.repository), href: links.repository },
+  links.documentation && { label: "Documentation", text: host(links.documentation), href: links.documentation },
+].filter((i): i is { label: string; text: string; href: string; note?: string } => Boolean(i));
+---
+
+{
+  (items.length > 0 || privateSource) && (
+    <ul class="list-reset stack stack--12 project-links">
+      {items.map((i) => (
+        <li class="stack stack--4">
+          <span class="project-links__label">{i.label}</span>
+          <a class="link-standalone" href={i.href}>
+            <span>{i.text}</span>
+            <Icon name="external-link" />
+          </a>
+          {i.note && <p class="project-links__note">{i.note}</p>}
+        </li>
+      ))}
+      {privateSource && !links.repository && (
+        <li class="stack stack--4">
+          <span class="project-links__label">Source</span>
+          <p class="project-links__note">Private repository</p>
+        </li>
+      )}
+    </ul>
+  )
+}
+
+<style>
+  .project-links__label {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-100-font-size);
+    line-height: var(--hds-typography-body-100-line-height);
+    font-weight: var(--hds-typography-font-weight-medium);
+  }
+  .project-links a {
+    overflow-wrap: anywhere;
+  }
+  .project-links__note {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+</style>

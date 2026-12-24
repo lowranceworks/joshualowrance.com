@@ -1,0 +1,28 @@
+---
+// Responsive grid of project cards. Columns follow the number of projects
+// (up to three), and a single project renders as one wide card rather than a
+// grid with empty columns.
+import ProjectCard from "./ProjectCard.astro";
+import type { Project } from "../../lib/projects";
+
+interface Props {
+  projects: Project[];
+  headingLevel?: 2 | 3;
+}
+const { projects, headingLevel = 3 } = Astro.props;
+const columns = Math.min(projects.length, 3);
+---
+
+{
+  projects.length === 1 ? (
+    <ProjectCard project={projects[0]} headingLevel={headingLevel} wide />
+  ) : (
+    <ul class:list={["list-reset", "grid", { "grid--2": columns === 2, "grid--3": columns === 3 }]}>
+      {projects.map((project) => (
+        <li>
+          <ProjectCard project={project} headingLevel={headingLevel} />
+        </li>
+      ))}
+    </ul>
+  )
+}

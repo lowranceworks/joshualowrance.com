@@ -1,0 +1,50 @@
+/*
+ * Theme architecture
+ *
+ * 1. tokens.css declares classic Helios values on :root (light).
+ * 2. hds-themes.css (generated) re-declares the color/shadow tokens:
+ *      [data-theme="light"]  classic values, usable on any subtree
+ *      [data-theme="dark"]   official HDS dark values, usable on any subtree
+ *      no data-theme on <html> follows prefers-color-scheme
+ * 3. The inline script in ThemeScript.astro sets data-theme on <html> before
+ *    first paint only when the visitor has picked Light or Dark.
+ *
+ * Components must only consume --hds-* semantic/component tokens or the
+ * --site-* aliases below. Never core palette tokens or raw color values.
+ */
+@import "./hds-themes.css";
+
+:root {
+  /* With no explicit choice the UA styles (scrollbars, form controls) follow
+     the OS, matching the media query in hds-themes.css. */
+  color-scheme: light dark;
+}
+
+/* Portfolio aliases: roles Helios has no single token for. Each maps to an
+   official token so it themes automatically. Declared on every theme scope so
+   values recompute inside a [data-theme] subtree. */
+:root,
+[data-theme] {
+  --site-color-header-surface: var(--hds-page-color-primary);
+  --site-color-band-surface: var(--hds-page-color-faint);
+  --site-color-card-surface: var(--hds-surface-color-primary);
+  --site-color-card-shadow: var(--hds-surface-base-box-shadow);
+  --site-color-card-border: var(--hds-border-color-faint);
+  --site-color-divider: var(--hds-border-color-primary);
+  /* Faint foreground, not a border token: the ring must meet 3:1 (WCAG 1.4.11). */
+  --site-color-marker: var(--hds-foreground-color-faint);
+  --site-color-marker-current: var(--hds-foreground-color-action);
+  --site-color-code-inline-surface: var(--hds-surface-color-strong);
+  /* Accessibility deviations (docs/design-system.md): in light these equal the
+     official values; the official dark values fall below WCAG AA. */
+  --site-color-placeholder: var(--hds-foreground-color-faint);
+  --site-color-tag-link-surface-hover: var(--hds-surface-color-interactive-hover);
+  --site-color-tag-link-surface-active: var(--hds-surface-color-interactive-active);
+  /* Modal overlay: Helios dialog-primitive overlay (neutral-700 at 60%). */
+  --site-color-backdrop: color-mix(in srgb, var(--hds-core-color-neutral-700) 60%, transparent);
+
+  /* Focus: the Helios focus ring (3px external) for controls, and the
+     Link::Inline outline (2px) for text links. */
+  --site-focus-ring-control: var(--hds-focus-ring-width-external) solid var(--hds-focus-color-action-external);
+  --site-focus-ring-link: var(--hds-link-inline-outline-width) solid var(--hds-link-inline-outline-color);
+}

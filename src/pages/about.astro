@@ -1,0 +1,189 @@
+---
+// About: who I am and how I think. Accomplishments live on /experience and
+// /resume, independent work on /projects; this page links to them rather than
+// repeating them.
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+import photo from "../assets/headshot.png";
+import { person, philosophy, principles } from "../data/profile";
+import { personJsonLd } from "../data/seo";
+---
+
+<Base
+  title="About"
+  description="Joshua Lowrance is an engineer who builds platforms that automate work: internal developer platforms, GitOps-driven Kubernetes, and automation that removes manual operations."
+  jsonLd={personJsonLd}
+>
+  <article class="container container--narrow page-body">
+    <header class="intro">
+      <div class="stack stack--12">
+        <h1>About me</h1>
+        <p class="site-typography-lede">
+          I'm an engineer based in Central Texas with over eight years of experience across software delivery,
+          infrastructure, and automation engineering.
+        </p>
+      </div>
+      <div class="photo">
+        <Image src={photo} alt={`Portrait of ${person.name}`} widths={[240, 360, 480]} sizes="(min-width: 48rem) 12rem, 50vw" />
+      </div>
+    </header>
+
+    <section class="prose about-section" aria-labelledby="journey-heading">
+      <h2 id="journey-heading">My engineering journey</h2>
+      <p>
+        I started in 2018 as a support engineer, writing Python and Ansible to automate operational work. From there I
+        moved through systems administration and cloud support into DevOps engineering, where my work has included an
+        internal developer platform, multi-cloud infrastructure, and GitOps-driven application delivery on Kubernetes.
+      </p>
+      <p>
+        Today my focus is DevOps, developer platforms, and cloud-native infrastructure. A good developer platform gives
+        engineers self-service access to what they need, such as infrastructure, environments, and a path to
+        production, with secure and reliable practices built in as the default. Teams can then ship on their own
+        schedule instead of waiting in a ticket queue. I'm particularly interested in the declarative systems and
+        engineering foundations behind that kind of independence. I'm most fulfilled by engineering work that creates lasting value beyond the immediate problem.
+      </p>
+      <p>
+        The roles and results are on my <a href="/experience">experience</a> page and <a href="/resume">resume</a>.
+      </p>
+    </section>
+
+    <section class="prose about-section" aria-labelledby="approach-heading">
+      <h2 id="approach-heading">How I approach engineering</h2>
+      <p class="motto">{philosophy.motto}</p>
+      <p>{philosophy.intro}</p>
+      <ul class="principles" role="list">
+        {
+          principles.map((p) => (
+            <li class="principle">
+              <Icon name={p.icon} class="principle__icon" />
+              <div class="principle__text">
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="prose about-section" aria-labelledby="beyond-heading">
+      <h2 id="beyond-heading">Beyond my day job</h2>
+      <p>
+        Engineering is more than a profession for me, and I enjoy designing and building systems outside of work too.
+        Most of that happens on my <a href="/projects/homelab">homelab</a>: self-hosted Kubernetes
+        clusters on Talos Linux.
+      </p>
+      <p>
+        I'm also building <a href="/projects/campaign-helm">Campaign Helm</a>, an AI-powered marketing platform designed
+        to help agencies and in-house marketing teams plan, create, and execute campaigns through coordinated agent
+        workflows with human oversight.
+      </p>
+      <p>
+        These projects give me room to experiment with architectural approaches and deepen my understanding of the
+        technologies I use professionally. You can find them all on my <a href="/projects">projects</a> page.
+      </p>
+    </section>
+
+    <footer class="button-set cta">
+      <Button href="/projects">Explore my work</Button>
+      <Button href="/contact" variant="secondary">Get in touch</Button>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    gap: var(--site-space-32);
+    align-items: center;
+    margin-bottom: var(--site-space-48);
+  }
+  .photo {
+    grid-row: 1;
+    width: min(50%, 12rem);
+  }
+  /* Same treatment as the home page portrait. */
+  .photo :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--hds-border-radius-large);
+    box-shadow: var(--hds-surface-mid-box-shadow);
+  }
+
+  /* Sections share the .prose rhythm. The column is narrower than the
+     site-wide measure, so lines run about 65–75 characters (rem, not ch:
+     the system font's "0" is far wider than an average character). */
+  .about-section {
+    max-width: 34rem;
+  }
+  .about-section + .about-section {
+    margin-top: var(--site-space-48);
+  }
+
+  /* The motto: an editorial statement, set off by a quiet rule rather than a
+     callout box. */
+  .prose .motto {
+    margin-top: var(--site-space-16);
+    padding-left: var(--site-space-16);
+    border-left: 3px solid var(--hds-border-color-strong);
+    color: var(--hds-foreground-color-strong);
+    font-family: var(--hds-typography-display-300-font-family);
+    font-size: var(--hds-typography-display-300-font-size);
+    line-height: var(--hds-typography-display-300-line-height);
+    font-weight: var(--hds-typography-font-weight-semibold);
+  }
+  .prose .motto + p {
+    margin-top: var(--site-space-16);
+  }
+
+  /* A single-column list at every width: icon, then heading and paragraph,
+     with a divider above each item. */
+  .prose .principles {
+    margin-top: var(--site-space-32);
+    padding: 0;
+    list-style: none;
+  }
+  .principle {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: var(--site-space-16);
+    padding-block: var(--site-space-24);
+    border-top: 1px solid var(--site-color-divider);
+  }
+  .prose .principle + .principle {
+    margin-top: 0;
+  }
+  .principle:last-child {
+    padding-bottom: 0;
+  }
+  /* Centered on the heading's first line (Display 300). */
+  .principle :global(.principle__icon) {
+    margin-top: calc((var(--hds-typography-display-300-line-height) * 1em - 1rem) / 2);
+    font-size: var(--hds-typography-display-300-font-size);
+    color: var(--hds-foreground-color-faint);
+  }
+  .principle__text p {
+    margin-top: var(--site-space-4);
+    color: var(--hds-foreground-color-faint);
+  }
+
+  .cta {
+    margin-top: var(--site-space-48);
+    padding-top: var(--site-space-32);
+    border-top: 1px solid var(--site-color-divider);
+  }
+
+  @media (min-width: 768px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr) 12rem;
+    }
+    .photo {
+      grid-row: auto;
+      width: 100%;
+    }
+  }
+</style>

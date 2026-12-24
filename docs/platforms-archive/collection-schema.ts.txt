@@ -1,0 +1,30 @@
+// The "platforms" collection as it was defined in src/content.config.ts.
+// Case studies. `status` says plainly whether something was built for an
+// employer or on my own time, and how finished it is.
+const node = z.object({ title: z.string(), detail: z.string().optional() });
+const platforms = defineCollection({
+  loader: glob({ base: "./src/content/platforms", pattern: "**/*.md" }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    category: z.string(),
+    status: z.enum(["professional", "personal", "in-development", "experimental"]),
+    organization: z.string().optional(),
+    role: z.string(),
+    period: z.string(),
+    order: z.number(),
+    featured: z.boolean().default(false),
+    stack: z.array(z.string()),
+    resources: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+    // Private repositories get a written case study instead of a link.
+    private: z.boolean().default(false),
+    // Rendered as an architecture diagram above the case study.
+    diagram: z
+      .object({
+        caption: z.string(),
+        columns: z.array(z.object({ heading: z.string(), nodes: z.array(node) })),
+      })
+      .optional(),
+    draft: z.boolean().default(false),
+  }),
+});

@@ -1,0 +1,139 @@
+---
+// A static architecture diagram: columns of components joined by arrows,
+// read left to right (top to bottom on small screens). Plain HTML, so it's
+// readable by screen readers and needs no JavaScript.
+interface Props {
+  caption: string;
+  columns: { heading: string; nodes: { title: string; detail?: string }[] }[];
+}
+const { caption, columns } = Astro.props;
+---
+
+<figure class="diagram">
+  <ol class="columns">
+    {
+      columns.map((col) => (
+        <li class="column">
+          <p class="heading">{col.heading}</p>
+          <ul class="nodes">
+            {col.nodes.map((n) => (
+              <li class="node">
+                <strong>{n.title}</strong>
+                {n.detail && <span>{n.detail}</span>}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .diagram {
+    margin: 0 0 3.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background-color: var(--bg-raised);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .columns {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .column,
+  .node {
+    margin: 0;
+  }
+  .column {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+  /* Arrow from each column to the next. */
+  .column + .column::before {
+    content: "";
+    position: absolute;
+    top: 3.6rem;
+    left: -2.1rem;
+    width: 1.7rem;
+    height: 1px;
+    background: var(--brass);
+  }
+  .column + .column::after {
+    content: "";
+    position: absolute;
+    top: calc(3.6rem - 4px);
+    left: -0.6rem;
+    border: 4.5px solid transparent;
+    border-left: 6px solid var(--brass);
+  }
+  .heading {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+  .nodes {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .node {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--brass) 45%, var(--rule));
+    border-radius: 3px;
+    background: var(--bg);
+  }
+  .node strong {
+    font-weight: 600;
+    font-size: 0.98rem;
+    line-height: 1.3;
+  }
+  .node span {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  figcaption {
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 48rem) {
+    .columns {
+      grid-auto-flow: row;
+      gap: 2rem;
+    }
+    .column + .column::before {
+      top: -1.5rem;
+      left: 1.25rem;
+      width: 1px;
+      height: 1.1rem;
+    }
+    .column + .column::after {
+      top: -0.55rem;
+      left: calc(1.25rem - 4px);
+      border: 4.5px solid transparent;
+      border-top: 6px solid var(--brass);
+    }
+  }
+</style>

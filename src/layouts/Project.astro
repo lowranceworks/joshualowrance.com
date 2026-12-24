@@ -1,0 +1,164 @@
+---
+// Project case study layout. The Markdown body carries the narrative; its
+// sections (Overview, Motivation, Architecture, Decisions, Status, …) exist
+// only when the project has something to say, so nothing renders empty.
+// Facts and links sit beside the text on wide screens and above it on small
+// ones. Cover images, diagrams, and related writing render only when present.
+import { Image } from "astro:assets";
+import { getEntries } from "astro:content";
+import Base from "./Base.astro";
+import ProjectHeader from "../components/projects/ProjectHeader.astro";
+import ProjectLinks from "../components/projects/ProjectLinks.astro";
+import ProjectMetadata from "../components/projects/ProjectMetadata.astro";
+import SectionHeader from "../components/ui/SectionHeader.astro";
+import { person } from "../data/profile";
+import type { Project } from "../lib/projects";
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { title, summary, cover, diagram, relatedPosts, technologies, startDate, updatedDate, details } = project.data;
+const showDetails = details === "full";
+const related = (await getEntries(relatedPosts)).filter((p) => !p.data.draft);
+const site = `https://${person.site}`;
+const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  name: title,
+  description: summary,
+  url: `${site}/projects/${project.id}`,
+  author: { "@type": "Person", name: person.name, url: site },
+  ...(technologies.length && { keywords: technologies.join(", ") }),
+  ...(startDate && { dateCreated: startDate.toISOString().slice(0, 10) }),
+  ...(updatedDate && { dateModified: updatedDate.toISOString().slice(0, 10) }),
+};
+---
+
+<Base title={title} description={summary} type="article" jsonLd={jsonLd}>
+  <div class="container page-body">
+    <ProjectHeader project={project} />
+
+    {
+      cover && (
+        <figure class="project-figure">
+          <Image src={cover.src} alt={cover.alt} widths={[640, 960, 1280]} sizes="(min-width: 68rem) 68rem, 100vw" />
+        </figure>
+      )
+    }
+
+    <div class:list={["project-body", { "project-body--single": !showDetails }]}>
+      {
+        showDetails && (
+          <aside class="project-aside" aria-label="Project details">
+            <div class="card stack stack--24">
+              <ProjectMetadata project={project} />
+              <ProjectLinks project={project} />
+            </div>
+          </aside>
+        )
+      }
+
+      <article class="prose project-prose">
+        {
+          diagram && (
+            <figure class="project-figure">
+              <Image src={diagram.src} alt={diagram.alt} widths={[640, 960]} sizes="(min-width: 68rem) 45rem, 100vw" />
+              {diagram.caption && <figcaption>{diagram.caption}</figcaption>}
+            </figure>
+          )
+        }
+        <slot />
+      </article>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="related" aria-labelledby="related-heading">
+          <SectionHeader id="related-heading" title="Related writing" />
+          <ul class="list-reset stack stack--24">
+            {related.map((p) => (
+              <li class="stack stack--4">
+                <time class="related__date" datetime={p.data.date.toISOString()}>
+                  {fmt.format(p.data.date)}
+                </time>
+                <a class="link-title related__title" href={`/writing/${p.id}`}>
+                  {p.data.title}
+                </a>
+                <p class="related__description">{p.data.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .project-body {
+    display: grid;
+    gap: var(--site-space-32);
+    align-items: start;
+  }
+  .project-prose {
+    min-width: 0;
+  }
+  .project-prose > :global(:first-child) {
+    margin-top: 0;
+  }
+  .project-figure {
+    margin: 0 0 var(--site-space-32);
+  }
+  .project-figure :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--hds-border-radius-medium);
+    box-shadow: var(--hds-surface-base-box-shadow);
+  }
+  figcaption {
+    margin-top: var(--site-space-8);
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+
+  @media (min-width: 1088px) {
+    .project-body:not(.project-body--single) {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: var(--site-space-64);
+    }
+    .project-aside {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: calc(var(--site-header-height) + var(--site-space-24));
+    }
+    .project-prose {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
+  .related {
+    margin-top: var(--site-space-64);
+    padding-top: var(--site-space-48);
+    border-top: 1px solid var(--site-color-divider);
+  }
+  .related__date {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+  .related__title {
+    font-size: var(--hds-typography-display-300-font-size);
+    line-height: var(--hds-typography-display-300-line-height);
+    font-weight: var(--hds-typography-font-weight-semibold);
+  }
+  .related__description {
+    max-width: var(--site-container-narrow-width);
+    color: var(--hds-foreground-color-faint);
+  }
+</style>

@@ -6,7 +6,7 @@ export default defineConfig({
   site: "https://joshualowrance.com",
   trailingSlash: "ignore",
   devToolbar: { enabled: false },
-  integrations: [sitemap({ filter: (page) => !page.includes("/resume") })],
+  integrations: [sitemap()],
   markdown: {
     shikiConfig: { theme: "github-dark-dimmed" },
   },

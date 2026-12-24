@@ -1,0 +1,125 @@
+/*
+ * Base element styles. Everything here reads semantic tokens, so it follows
+ * the active theme without per-theme rules.
+ */
+
+/* Helios assumes a global box-sizing reset. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--site-space-16);
+}
+
+@media (min-width: 768px) {
+  html {
+    /* Keep anchor targets clear of the sticky header. */
+    scroll-padding-top: calc(var(--site-header-height) + var(--site-space-16));
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--hds-page-color-primary);
+  color: var(--hds-foreground-color-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Links: Helios Link::Inline, primary color. */
+a {
+  color: var(--hds-foreground-color-action);
+  border-radius: var(--hds-border-radius-x-small);
+}
+
+a:hover {
+  color: var(--hds-foreground-color-action-hover);
+}
+
+a:active {
+  color: var(--hds-foreground-color-action-active);
+}
+
+a:focus-visible {
+  outline: var(--site-focus-ring-link);
+  outline-offset: 1px;
+  text-decoration: none;
+}
+
+/* Any other focusable element: the Helios focus ring. */
+:focus-visible {
+  outline: var(--site-focus-ring-control);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+hr {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--site-color-divider);
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--site-space-8);
+  left: var(--site-space-8);
+  z-index: 100;
+  padding: var(--site-space-8) var(--site-space-16);
+  border-radius: var(--hds-border-radius-small);
+  background: var(--hds-button-surface-color-primary-default);
+  color: var(--hds-button-foreground-color-primary-default);
+  font-size: var(--hds-typography-body-200-font-size);
+  font-weight: var(--hds-typography-font-weight-medium);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+  color: var(--hds-button-foreground-color-primary-default);
+  outline: var(--site-focus-ring-control);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

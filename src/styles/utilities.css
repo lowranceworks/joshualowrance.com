@@ -1,0 +1,134 @@
+/*
+ * Layout primitives. Gaps come from the --site-space-* scale only; modifier
+ * classes are named after the Helios gap values (px).
+ */
+
+/* Page container: centered, gutters from the breakpoint-aware --site-gutter. */
+.container {
+  width: 100%;
+  max-width: calc(var(--site-container-width) + 2 * var(--site-gutter));
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}
+
+/* Reading column for long-form pages. */
+.container--narrow {
+  max-width: calc(var(--site-container-narrow-width) + 2 * var(--site-gutter));
+}
+
+/* Vertical page rhythm. */
+.section {
+  padding-block: var(--site-section-space);
+}
+
+.section + .section:not(.section--band) {
+  border-top: 1px solid var(--site-color-divider);
+}
+
+/* A full-bleed band on the faint page color, for alternating sections. */
+.section--band {
+  background: var(--site-color-band-surface);
+  border-block: 1px solid var(--site-color-divider);
+}
+
+.section--band + .section {
+  border-top: 0;
+}
+
+/* Page body: top and bottom padding for pages without a hero. */
+.page-body {
+  padding-block: var(--site-space-48) var(--site-section-space);
+}
+
+/* Vertical stack. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-space-16);
+}
+
+.stack > * {
+  margin: 0;
+}
+
+/* Horizontal cluster that wraps. */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--site-space-16);
+}
+
+.stack--4,
+.cluster--4 {
+  gap: var(--site-space-4);
+}
+.stack--8,
+.cluster--8 {
+  gap: var(--site-space-8);
+}
+.stack--12,
+.cluster--12 {
+  gap: var(--site-space-12);
+}
+.stack--24,
+.cluster--24 {
+  gap: var(--site-space-24);
+}
+.stack--32,
+.cluster--32 {
+  gap: var(--site-space-32);
+}
+.stack--48,
+.cluster--48 {
+  gap: var(--site-space-48);
+}
+
+/* Responsive grid: one column on small screens, more at the Helios md and
+   lg breakpoints. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--site-space-24);
+}
+
+@media (min-width: 768px) {
+  .grid--2,
+  .grid--3,
+  .grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1088px) {
+  .grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Lists used purely for layout. */
+.list-reset {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--site-color-divider);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

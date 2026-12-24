@@ -1,0 +1,89 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { statusLabel } from "../data/status";
+
+interface Props {
+  entries: CollectionEntry<"platforms">[];
+  headingLevel?: "h2" | "h3";
+}
+const { entries, headingLevel = "h3" } = Astro.props;
+const Heading = headingLevel;
+---
+
+<ul class="platforms">
+  {
+    entries.map((p) => (
+      <li>
+        <a href={`/platforms/${p.id}`}>
+          <div class="main">
+            <p class="category">{p.data.category}</p>
+            <Heading class="title">{p.data.title}</Heading>
+            <p class="summary">{p.data.summary}</p>
+          </div>
+          <div class="meta">
+            <span class="status" data-status={p.data.status}>
+              {statusLabel[p.data.status]}
+            </span>
+            {p.data.organization && <span>{p.data.organization}</span>}
+            <span>{p.data.period}</span>
+          </div>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .platforms {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: 1rem 2.5rem;
+    align-items: start;
+    padding-block: 1.6rem;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+  }
+  a:hover .title {
+    color: var(--brass-strong);
+  }
+  .category {
+    /* The stronger brass keeps AA contrast on raised backgrounds in light mode. */
+    color: var(--brass-strong);
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+  }
+  .title {
+    font-size: 1.55rem;
+    transition: color 0.15s ease;
+  }
+  .summary {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    max-width: 44rem;
+  }
+  .meta {
+    display: grid;
+    justify-items: end;
+    text-align: right;
+    gap: 0.3rem;
+    padding-top: 1.6rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  @media (max-width: 44rem) {
+    a {
+      grid-template-columns: 1fr;
+    }
+    .meta {
+      justify-items: start;
+      text-align: left;
+      padding-top: 0;
+    }
+  }
+</style>

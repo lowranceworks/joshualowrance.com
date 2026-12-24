@@ -2,7 +2,7 @@
 title: "Creating Kubernetes Clusters With Talos Linux on Tailscale"
 date: "2026-04-01"
 description: "How I manage multiple Talos Kubernetes clusters across organizations with encrypted configs, Tailscale networking, and a reproducible Git workflow."
-mode: professional
+category: engineering
 topics: ["kubernetes", "talos", "tailscale", "homelab", "sops"]
 ---
 

@@ -2,548 +2,300 @@
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import Topology from "../components/Topology.astro";
-import headshot from "../assets/headshot.png";
-import { experience, person } from "../data/profile";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+import SectionHeader from "../components/ui/SectionHeader.astro";
+import FeaturedProjects from "../components/projects/FeaturedProjects.astro";
+import headshot from "../assets/headshot-2026-12-01.png";
+import { brand, currentRole, expertise, person } from "../data/profile";
+import { personJsonLd } from "../data/seo";
 
-const work = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
-const posts = (await getCollection("posts", (p) => !p.data.draft))
+const posts = (await getCollection("posts", (p) => !p.data.draft && p.data.category === "engineering"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 
 const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-const focus = [
-  {
-    title: "Modernize what's already running",
-    body: "Containers, pipelines, and infrastructure as code for systems that started life on hand-managed servers. I've put 300+ servers under Ansible and led a DevOps transformation that raised deploy frequency and cut recovery time.",
-  },
-  {
-    title: "GitOps platforms",
-    body: "Argo CD, ApplicationSets, and layered Helm values, so a new cluster or environment is a label and a pull request. At MLB I centralized Kubernetes configuration and release orchestration across environments.",
-  },
-  {
-    title: "Reliability by design",
-    body: "Highly available infrastructure across Google Cloud and Oracle Cloud with disaster recovery built in, and 99.9% availability across 200+ servers before that. Recovery should be a revert, not a war room.",
-  },
-  {
-    title: "AI workloads on Kubernetes",
-    body: "A Kubernetes operator that runs AI agent jobs in digest-pinned, isolated environments with guardrails enforced by the API server. I also use agents daily to write and review infrastructure code.",
-  },
-];
-
-const ship = [
-  { step: "Open a pull request", detail: "I write the change, or Renovate opens one when a pinned version updates." },
-  { step: "Validate it", detail: "task validate lints the YAML and renders every Helm chart before anything merges." },
-  { step: "Merge to main", detail: "Argo CD watches main, and that's the path to every cluster." },
-  { step: "Argo CD syncs", detail: "ApplicationSets match clusters by label and render the right values for each one." },
-  { step: "Secrets arrive at runtime", detail: "External Secrets pulls credentials from GCP Secret Manager. None live in Git." },
-];
+// Split a capability body around its link text, if it has one.
+const parts = (body: string, link?: { text: string }) => {
+  const i = link ? body.indexOf(link.text) : -1;
+  return i < 0 ? { before: body } : { before: body.slice(0, i), after: body.slice(i + link!.text.length) };
+};
 ---
 
-<Base>
-  <section class="hero page">
-    <div class="hero-copy">
-      <h1>Infrastructure you can read, review, and roll back.</h1>
-      <p class="lede">
-        I'm Joshua Lowrance, a senior platform and site reliability engineer in Austin. For eight years I've moved teams
-        off hand-run servers and onto platforms where every change is a pull request. Today that means hundreds of
-        containerized applications at Tickets.com / MLB, and a homelab I run like production.
-      </p>
-      <div class="actions">
-        <a class="button button-solid" href="/resume">Read my resume</a>
-        <a class="button" href={person.github}>GitHub</a>
-        <a class="button" href={person.linkedin}>LinkedIn</a>
-      </div>
-      <dl class="now">
-        <div>
-          <dt>Day job</dt>
-          <dd>DevOps Engineer, Tickets.com / MLB</dd>
+<Base jsonLd={personJsonLd}>
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container hero__inner">
+      <div class="stack stack--24">
+        <p class="hero__eyebrow">
+          <strong>{person.name}</strong><span aria-hidden="true">·</span><span>{person.discipline}</span>
+        </p>
+        <h1 id="hero-heading" class="site-typography-display-600">{brand.headline}</h1>
+        <p class="site-typography-lede hero__lede">{brand.description}</p>
+        <div class="button-set">
+          <Button href="/projects" size="large">Explore my work</Button>
+          <Button href="/resume" variant="secondary" size="large">View resume</Button>
         </div>
-        <div>
-          <dt>Building</dt>
-          <dd><a href="/work/campaign-helm">Campaign Helm</a>, AI agents on Kubernetes</dd>
-        </div>
-        <div>
-          <dt>Running</dt>
-          <dd><a href="#homelab">4 clusters on Proxmox and GKE</a></dd>
-        </div>
-      </dl>
-    </div>
-    <div class="portrait">
-      <Image
-        src={headshot}
-        alt="Joshua Lowrance"
-        widths={[320, 480, 640]}
-        sizes="(min-width: 60rem) 26rem, 70vw"
-        loading="eager"
-        fetchpriority="high"
-      />
-    </div>
-  </section>
-
-  <section class="section page" aria-labelledby="focus-heading">
-    <div class="section-head">
-      <h2 id="focus-heading">What I do</h2>
-    </div>
-    <div class="focus">
-      {
-        focus.map((f) => (
-          <article>
-            <h3>{f.title}</h3>
-            <p>{f.body}</p>
-          </article>
-        ))
-      }
-    </div>
-  </section>
-
-  <section id="homelab" class="section homelab" aria-labelledby="homelab-heading">
-    <div class="page homelab-grid">
-      <div class="homelab-copy">
-        <div class="section-head">
-          <h2 id="homelab-heading">The homelab is run like production</h2>
-          <p>
-            Four Kubernetes clusters on two providers, all driven by one Argo CD instance from Git. Talos Linux nodes have
-            no SSH and no shell, so a node is exactly what its config says it is.
-          </p>
-        </div>
-        <h3 class="minor">How a change ships</h3>
-        <ol class="ship">
-          {
-            ship.map((s) => (
-              <li>
-                <strong>{s.step}</strong>
-                <span>{s.detail}</span>
-              </li>
-            ))
-          }
-        </ol>
-        <a class="more" href="/work/homelab-platform">Read the full write-up</a>
-      </div>
-      <div class="homelab-visual">
-        <Topology />
-        <ul class="tags stack" aria-label="Platform services">
-          <li>Talos Linux</li><li>Cilium</li><li>Istio</li><li>Gateway API</li><li>cert-manager</li><li>MetalLB</li>
-          <li>Longhorn</li><li>CloudNativePG</li><li>External Secrets</li><li>SOPS</li><li>Tailscale</li><li>Renovate</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="work" class="section page" aria-labelledby="work-heading">
-    <div class="section-head">
-      <h2 id="work-heading">Selected work</h2>
-      <p>Private repositories get a written case study instead of a link.</p>
-    </div>
-    <ul class="work">
-      {
-        work.map((w) => (
+        <ul class="list-reset cluster cluster--24" aria-label="Elsewhere">
           <li>
-            <a href={`/work/${w.id}`}>
-              <div class="work-main">
-                <h3>{w.data.title}</h3>
-                <p>{w.data.summary}</p>
-              </div>
-              <div class="work-meta">
-                <span class="status" data-status={w.data.status}>
-                  {w.data.status === "running" ? "Running" : "Building"}
-                </span>
-                <span>{w.data.period}</span>
-              </div>
+            <a class="link-standalone link-standalone--secondary" href={person.github}>
+              <Icon name="github" /><span>GitHub</span>
             </a>
           </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section id="experience" class="section page" aria-labelledby="experience-heading">
-    <div class="section-head">
-      <h2 id="experience-heading">Experience</h2>
-      <p>Eight years, from support engineering to running Kubernetes for Major League Baseball's ticketing.</p>
-    </div>
-    <ol class="timeline">
-      {
-        experience.map((job) => (
           <li>
-            <p class="when">
-              {job.start} to {job.end}
-            </p>
-            <div>
-              <h3>{job.role}</h3>
-              <p class="where">{job.company}</p>
-              <p class="what">{job.bullets[0]}</p>
-            </div>
+            <a class="link-standalone link-standalone--secondary" href={person.linkedin}>
+              <Icon name="linkedin" /><span>LinkedIn</span>
+            </a>
           </li>
-        ))
-      }
-    </ol>
-    <a class="more" href="/resume">Full resume</a>
-  </section>
-
-  <section class="section page" aria-labelledby="writing-heading">
-    <div class="section-head">
-      <h2 id="writing-heading">Writing</h2>
-    </div>
-    <ul class="posts">
-      {
-        posts.map((p) => (
           <li>
-            <time datetime={p.data.date.toISOString()}>{fmt.format(p.data.date)}</time>
-            <div>
-              <a href={`/writing/${p.id}`}>{p.data.title}</a>
-              <p>{p.data.description}</p>
-            </div>
+            <a class="link-standalone link-standalone--secondary" href={`mailto:${person.email}`}>
+              <Icon name="mail" /><span>{person.email}</span>
+            </a>
           </li>
-        ))
-      }
-    </ul>
-    <a class="more" href="/writing">All writing</a>
+        </ul>
+      </div>
+      <div class="hero__portrait">
+        <Image
+          src={headshot}
+          alt={`Portrait of ${person.name}`}
+          widths={[320, 480, 640]}
+          sizes="(min-width: 68rem) 18rem, 50vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
   </section>
 
-  <section class="section page contact" aria-labelledby="contact-heading">
-    <h2 id="contact-heading">Hiring for platform or reliability work?</h2>
-    <p>I'd like to hear about it. Email is the fastest way to reach me.</p>
-    <div class="actions">
-      <a class="button button-solid" href={`mailto:${person.email}`}>{person.email}</a>
-      <a class="button" href="/resume">Read my resume</a>
+  <section id="expertise" class="section section--band" aria-labelledby="expertise-heading">
+    <div class="container">
+      <SectionHeader
+        id="expertise-heading"
+        title="What I do"
+        description="My passion is designing systems that automate work, abstract complexity, and empower engineering teams. I bring together DevOps, GitOps, and infrastructure as code to turn operational challenges into reusable, self-service capabilities."
+      />
+      <ul class="list-reset grid grid--3 capabilities">
+        {
+          expertise.map((c) => {
+            const { before, after } = parts(c.body, c.link);
+            return (
+              <li class="capability">
+                <span class="icon-tile">
+                  <Icon name={c.icon} size={24} />
+                </span>
+                <h3>{c.title}</h3>
+                <p>
+                  {before}
+                  {c.link && after !== undefined && <a href={c.link.href}>{c.link.text}</a>}
+                  {after}
+                </p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <FeaturedProjects />
+
+  <section id="experience" class="section" aria-labelledby="experience-heading">
+    <div class="container">
+      <SectionHeader
+        id="experience-heading"
+        title="Experience"
+        description="Eight years of turning manual operations into automated platforms."
+      />
+      <p class="current">
+        <span class="site-typography-label">Currently</span>
+        <span><strong>{currentRole.role}</strong>, {currentRole.company}</span>
+        <span class="current__since">Since {currentRole.start}</span>
+      </p>
+      <a class="link-standalone section-more" href="/experience">
+        <span>Full experience</span>
+        <Icon name="arrow-right" />
+      </a>
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="section" aria-labelledby="writing-heading">
+        <div class="container">
+          <SectionHeader id="writing-heading" title="Recent writing" />
+          <ul class="list-reset posts">
+            {posts.map((p) => (
+              <li>
+                <time datetime={p.data.date.toISOString()}>{fmt.format(p.data.date)}</time>
+                <div class="stack stack--4">
+                  <div class="hds-typography-display-300 hds-font-weight-semibold">
+                    <a class="link-title" href={`/writing/${p.id}`}>
+                      {p.data.title}
+                    </a>
+                  </div>
+                  <p>{p.data.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <a class="link-standalone section-more" href="/writing">
+            <span>All writing</span>
+            <Icon name="arrow-right" />
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="contact-heading">
+    <div class="container">
+      <div class="card contact stack stack--16">
+        <h2 id="contact-heading">Get in touch</h2>
+        <p>Questions, ideas, intros, or just to say hello.</p>
+        <div class="button-set">
+          <Button href="/contact">Send a message</Button>
+          {
+            person.calendly && (
+              <Button href={person.calendly} variant="secondary">
+                Book a call
+              </Button>
+            )
+          }
+          <Button href={`mailto:${person.email}`} variant="secondary" icon="mail">{person.email}</Button>
+        </div>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
   .hero {
+    padding-block: var(--site-space-48);
+  }
+  .hero__inner {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: clamp(2rem, 6vw, 5rem);
+    gap: var(--site-space-32);
     align-items: center;
-    padding-block: clamp(3rem, 8vw, 6.5rem) clamp(3rem, 6vw, 5rem);
   }
-  h1 {
-    font-size: clamp(2.6rem, 6.2vw, 5rem);
-    line-height: 1.02;
-    letter-spacing: -0.015em;
-    max-width: 14ch;
-  }
-  .lede {
-    margin-top: 1.5rem;
-    max-width: 38rem;
-    font-size: 1.15rem;
-    color: var(--muted);
-  }
-  .actions {
+  .hero__eyebrow {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    gap: var(--site-space-4) var(--site-space-8);
+    color: var(--hds-foreground-color-faint);
   }
-  .now {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
-    margin: 2.75rem 0 0;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--rule);
-    font-size: 0.95rem;
+  .hero__eyebrow strong {
+    color: var(--hds-foreground-color-strong);
   }
-  .now dt {
-    color: var(--muted);
-    font-size: 0.85rem;
+  .hero h1 {
+    max-width: 22ch;
   }
-  .now dd {
-    margin: 0.2rem 0 0;
+  .hero__lede {
+    max-width: 40rem;
   }
-
-  /* Portrait framed with drafting registration marks. */
-  .portrait {
-    position: relative;
-    justify-self: end;
-    width: min(100%, 26rem);
-    padding: 0.9rem;
+  .hero__portrait {
+    grid-row: 1;
+    width: min(50%, 12rem);
   }
-  .portrait :global(img) {
+  .hero__portrait :global(img) {
     width: 100%;
     height: auto;
-    aspect-ratio: 1572 / 1658;
+    aspect-ratio: 1;
     object-fit: cover;
-    border-radius: 2px;
-    filter: saturate(0.92);
-  }
-  .portrait::before,
-  .portrait::after {
-    content: "";
-    position: absolute;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-color: var(--brass);
-    border-style: solid;
-  }
-  .portrait::before {
-    top: 0;
-    left: 0;
-    border-width: 1.5px 0 0 1.5px;
-  }
-  .portrait::after {
-    right: 0;
-    bottom: 0;
-    border-width: 0 1.5px 1.5px 0;
+    border-radius: var(--hds-border-radius-large);
+    box-shadow: var(--hds-surface-mid-box-shadow);
   }
 
-  .focus {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
-  }
-  .focus article {
-    padding-left: 1.25rem;
-    border-left: 2px solid var(--brass);
-  }
-  .focus h3 {
-    font-size: 1.45rem;
-    margin-bottom: 0.6rem;
-  }
-  .focus p {
-    color: var(--muted);
-    max-width: 36rem;
+  @media (min-width: 768px) {
+    .hero {
+      padding-block: var(--site-space-64);
+    }
   }
 
-  .homelab {
-    background: var(--bg-raised);
-    border-block: 1px solid var(--rule);
-  }
-  .homelab-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: start;
-  }
-  .homelab-visual {
-    display: grid;
-    gap: 1.25rem;
-    position: sticky;
-    top: 6rem;
-  }
-  .minor {
-    font-size: 1.2rem;
-    margin-bottom: 1rem;
-  }
-  .ship {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: step;
-    display: grid;
-    gap: 1rem;
-  }
-  .ship li {
-    counter-increment: step;
-    display: grid;
-    grid-template-columns: 2rem 1fr;
-    column-gap: 0.75rem;
-  }
-  .ship li::before {
-    content: counter(step);
-    grid-row: span 2;
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 1px solid var(--brass);
-    border-radius: 50%;
-    font-size: 0.85rem;
-    color: var(--brass);
-  }
-  .ship span {
-    color: var(--muted);
-    font-size: 0.97rem;
-  }
-  .more {
-    display: inline-block;
-    margin-top: 2rem;
-    font-weight: 500;
+  @media (min-width: 1088px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: var(--site-space-64);
+    }
+    .hero__portrait {
+      grid-row: auto;
+      width: 100%;
+    }
   }
 
-  .work {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--rule);
+  /* Capabilities: unframed blocks (icon, heading, paragraph), so they read
+     differently from the project cards that follow. */
+  .capabilities {
+    row-gap: var(--site-space-32);
+    column-gap: var(--site-space-48);
   }
-  .work a {
+  .capability {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1rem 2rem;
+    align-content: start;
+    gap: var(--site-space-12);
+  }
+  .capability p {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+
+  .current {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--site-space-4) var(--site-space-12);
     align-items: baseline;
-    padding-block: 1.5rem;
-    border-bottom: 1px solid var(--rule);
-    text-decoration: none;
   }
-  .work a:hover h3 {
-    color: var(--brass-strong);
+  .current strong {
+    color: var(--hds-foreground-color-strong);
   }
-  .work h3 {
-    font-size: 1.6rem;
-    transition: color 0.15s ease;
-  }
-  .work p {
-    margin-top: 0.35rem;
-    color: var(--muted);
-    max-width: 44rem;
-  }
-  .work-meta {
-    display: grid;
-    justify-items: end;
-    gap: 0.3rem;
-    font-size: 0.875rem;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .timeline {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    position: relative;
-  }
-  .timeline li {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: 2rem;
-    padding-bottom: 2rem;
-    position: relative;
-  }
-  .timeline li > div {
-    position: relative;
-    padding-left: 1.75rem;
-    border-left: 1px solid var(--rule);
-    padding-bottom: 0.25rem;
-  }
-  .timeline li > div::before {
-    content: "";
-    position: absolute;
-    left: -5px;
-    top: 0.45rem;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 1.5px solid var(--brass);
-  }
-  .timeline li:first-child > div::before {
-    background: var(--brass);
-  }
-  .when {
-    color: var(--muted);
-    font-size: 0.95rem;
-    padding-top: 0.15rem;
-    text-align: right;
-  }
-  .timeline h3 {
-    font-size: 1.35rem;
-  }
-  .where {
-    color: var(--brass);
-    margin-top: 0.15rem;
-  }
-  .what {
-    color: var(--muted);
-    margin-top: 0.5rem;
-    max-width: 44rem;
+  .current__since {
+    color: var(--hds-foreground-color-faint);
   }
 
   .posts {
-    margin: 0;
-    padding: 0;
-    list-style: none;
     display: grid;
-    gap: 1.75rem;
+    gap: var(--site-space-32);
   }
   .posts li {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: 2rem;
+    gap: var(--site-space-4);
   }
   .posts time {
-    color: var(--muted);
-    font-size: 0.95rem;
-    text-align: right;
-    padding-top: 0.15rem;
-  }
-  .posts a {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.35rem;
-    text-decoration: none;
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+    font-variant-numeric: tabular-nums;
   }
   .posts p {
-    color: var(--muted);
-    margin-top: 0.3rem;
-    max-width: 44rem;
+    max-width: var(--site-container-narrow-width);
+    color: var(--hds-foreground-color-faint);
+  }
+
+  @media (min-width: 768px) {
+    .posts li {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: var(--site-space-32);
+    }
+    .posts time {
+      text-align: right;
+      padding-top: calc(
+        (
+            var(--hds-typography-display-300-font-size) * var(--hds-typography-display-300-line-height) -
+              var(--hds-typography-body-200-font-size) * var(--hds-typography-body-200-line-height)
+          ) / 2
+      );
+    }
   }
 
   .contact {
-    border-top: 1px solid var(--rule);
-  }
-  .contact h2 {
-    font-size: clamp(2rem, 4.5vw, 3.25rem);
-    max-width: 20ch;
+    padding: var(--site-space-32);
   }
   .contact p {
-    margin-top: 1rem;
-    color: var(--muted);
-    font-size: 1.1rem;
+    color: var(--hds-foreground-color-faint);
   }
-
-  @media (max-width: 60rem) {
-    .hero {
-      grid-template-columns: 1fr;
-    }
-    .portrait {
-      grid-row: 1;
-      justify-self: start;
-      width: min(70%, 18rem);
-    }
-    .homelab-grid {
-      grid-template-columns: 1fr;
-    }
-    .homelab-visual {
-      position: static;
-    }
-  }
-
-  @media (max-width: 44rem) {
-    .now,
-    .focus {
-      grid-template-columns: 1fr;
-    }
-    .now {
-      gap: 0.9rem;
-    }
-    .timeline li,
-    .posts li {
-      grid-template-columns: 1fr;
-      gap: 0.4rem;
-    }
-    .when,
-    .posts time {
-      text-align: left;
-    }
-    .timeline li > div {
-      border-left: 0;
-      padding-left: 0;
-    }
-    .timeline li > div::before {
-      display: none;
-    }
-    .work a {
-      grid-template-columns: 1fr;
-    }
-    .work-meta {
-      justify-items: start;
-      grid-auto-flow: column;
-      justify-content: start;
-      gap: 1rem;
+  @media (min-width: 768px) {
+    .contact {
+      padding: var(--site-space-48);
     }
   }
 </style>

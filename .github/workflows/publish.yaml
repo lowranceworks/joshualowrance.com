@@ -54,7 +54,8 @@ jobs:
           expect joshualowrance.com /resume 200
           expect joshualowrance.com /joshua-lowrance-resume.pdf 200
           expect joshualowrance.com /does-not-exist 404
-          expect resume.joshualowrance.com / 200
+          expect resume.joshualowrance.com / 301
+          expect resume.joshualowrance.com /joshua-lowrance-resume.pdf 301
           expect lowranceworks.com /anything 301
           echo "Smoke test passed"
 

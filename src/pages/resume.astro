@@ -1,8 +1,18 @@
 ---
 import "../styles/global.css";
-import { certifications, experience, person, projects, skills, summary } from "../data/profile";
+import ThemeScript from "../components/ThemeScript.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+import { experience, person, skills, summary } from "../data/profile";
+
+// Employment dates are stored with full month names ("November 2022"), which
+// /experience shows as is; the resume abbreviates them ("Nov 2022").
+const shortDate = (d: string) => d.replace(/^([A-Z][a-z]{2})[a-z]+(?= \d{4}$)/, "$1");
 
 const pdf = "/joshua-lowrance-resume.pdf";
+// The resume's canonical home. resume.joshualowrance.com is a short address
+// that redirects here (deploy/nginx/default.conf).
+const canonical = new URL(Astro.url.pathname, Astro.site);
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 ---
 
@@ -11,35 +21,29 @@ const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{person.name}, {person.title} | Resume</title>
+    <ThemeScript />
+    <title>{person.name} | {person.resumeHeadline} | Resume</title>
     <meta name="description" content={summary} />
-    <link rel="canonical" href={person.resumeUrl} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline>
-      (() => {
-        const saved = localStorage.getItem("theme");
-        const light = saved ? saved === "light" : matchMedia("(prefers-color-scheme: light)").matches;
-        document.documentElement.classList.toggle("light", light);
-      })();
-    </script>
   </head>
   <body>
     <nav class="toolbar" aria-label="Resume actions">
-      <a href="https://joshualowrance.com/">joshualowrance.com</a>
-      <div>
-        <a class="button button-solid" href={pdf} download>Download PDF</a>
-        <button class="button" type="button" data-print>Print</button>
-      </div>
+      <a class="link-standalone link-standalone--secondary" href="https://joshualowrance.com/">
+        <Icon name="arrow-left" /><span>joshualowrance.com</span>
+      </a>
+      <Button href={pdf} download="Joshua Lowrance Resume.pdf" icon="download">Download PDF</Button>
     </nav>
 
-    <main class="sheet">
+    <!-- Paper is always light so the page matches the PDF: a local light theme. -->
+    <main class="sheet" data-theme="light">
       <header class="top">
         <div>
           <h1>{person.name}</h1>
-          <p class="title">{person.title}</p>
+          <p class="title">{person.resumeHeadline}</p>
+          <p class="focus">{person.resumeFocus}</p>
         </div>
         <ul class="contact">
-          <li>{person.location}</li>
           <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
           <li><a href={`https://${person.site}`}>{person.site}</a></li>
           <li><a href={person.github}>{strip(person.github)}</a></li>
@@ -48,11 +52,12 @@ const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/
       </header>
 
       <section>
-        <p class="summary">{summary}</p>
+        <h2>Professional Summary</h2>
+        <p>{summary}</p>
       </section>
 
       <section>
-        <h2>Skills</h2>
+        <h2>Technical Skills</h2>
         <dl class="skills">
           {
             skills.map((g) => (
@@ -66,7 +71,7 @@ const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/
       </section>
 
       <section>
-        <h2>Experience</h2>
+        <h2>Professional Experience</h2>
         {
           experience.map((job) => (
             <article class="job">
@@ -75,92 +80,49 @@ const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/
                   {job.role}, <span>{job.company}</span>
                 </h3>
                 <p class="dates">
-                  {job.start} to {job.end}
+                  {shortDate(job.start)} – {shortDate(job.end)}
                 </p>
               </div>
-              {job.context && <p class="context">{job.context}</p>}
               <ul>{job.bullets.map((b) => <li>{b}</li>)}</ul>
             </article>
           ))
         }
       </section>
 
-      <section>
-        <h2>Projects</h2>
-        {
-          projects.map((p) => (
-            <article class="job">
-              <div class="job-head">
-                <h3>
-                  {p.name}, <span>{p.role}</span>
-                </h3>
-                <p class="dates">{p.period}</p>
-              </div>
-              <ul>{p.bullets.map((b) => <li>{b}</li>)}</ul>
-            </article>
-          ))
-        }
-      </section>
-
-      <section>
-        <h2>Certification</h2>
-        {
-          certifications.map((c) => (
-            <p class="cert">
-              {c.name}, {c.date}. Credential ID {c.id}
-            </p>
-          ))
-        }
-      </section>
     </main>
 
-    <script>
-      document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
-    </script>
   </body>
 </html>
 
 <style>
   body {
-    font-size: 1rem;
+    background: var(--hds-page-color-faint);
   }
   .toolbar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: var(--site-space-16);
+    /* body is a flex column: without a width, auto margins shrink-wrap this
+       and the actions bunch in the middle instead of lining up with the sheet. */
+    width: 100%;
     max-width: 52rem;
     margin: 0 auto;
-    padding: 1.25rem 1.5rem;
-    font-size: 0.95rem;
-  }
-  .toolbar div {
-    display: flex;
-    gap: 0.6rem;
-  }
-  .toolbar button {
-    font: inherit;
-    font-weight: 500;
-    font-size: 0.95rem;
-    background: none;
-    color: var(--text);
-    cursor: pointer;
+    padding: var(--site-space-24);
   }
 
-  /* The sheet is always paper-colored so screen and PDF match. */
+  /* The sheet carries data-theme="light", so these tokens resolve to light
+     values in every theme. */
   .sheet {
-    --ink: #17222c;
-    --soft: #4d5965;
-    --accent: #7d5a0e;
-    --line: #d6d9dc;
     max-width: 52rem;
-    margin: 0 auto 4rem;
-    padding: 3.25rem 3.5rem;
-    background: #fdfdfb;
-    color: var(--ink);
-    border-radius: 3px;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 40px rgb(0 0 0 / 0.25);
-    font-size: 0.93rem;
+    margin: 0 auto var(--site-space-64);
+    padding: var(--site-space-48) 3.5rem;
+    background: var(--hds-surface-color-primary);
+    color: var(--hds-foreground-color-primary);
+    border-radius: var(--hds-border-radius-medium);
+    box-shadow: var(--hds-surface-high-box-shadow);
+    font-size: var(--hds-typography-body-200-font-size);
     line-height: 1.5;
   }
   .sheet a {
@@ -168,139 +130,139 @@ const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/
     text-decoration: none;
   }
   .sheet a:hover {
-    color: var(--accent);
+    color: var(--hds-foreground-color-action);
+    text-decoration: underline;
   }
   .top {
     display: flex;
     justify-content: space-between;
-    gap: 2rem;
+    gap: var(--site-space-32);
     align-items: flex-end;
-    padding-bottom: 1.1rem;
-    border-bottom: 2px solid var(--ink);
+    padding-bottom: var(--site-space-16);
+    border-bottom: 2px solid var(--hds-foreground-color-strong);
   }
   h1 {
-    font-size: 2.35rem;
-    line-height: 1;
+    font-size: var(--hds-typography-display-500-font-size);
+    line-height: 1.1;
   }
   .title {
-    margin-top: 0.4rem;
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 1.15rem;
-    color: var(--accent);
+    margin-top: var(--site-space-8);
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-display-300-font-size);
+    line-height: var(--hds-typography-display-300-line-height);
+    font-weight: var(--hds-typography-font-weight-medium);
+  }
+  .focus {
+    margin-top: var(--site-space-4);
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
   }
   .contact {
+    flex: none;
     margin: 0;
     padding: 0;
     list-style: none;
     text-align: right;
-    font-size: 0.85rem;
-    color: var(--soft);
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-100-font-size);
     line-height: 1.55;
   }
   section {
-    margin-top: 1.35rem;
+    margin-top: var(--site-space-24);
   }
   h2 {
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--accent);
-    padding-bottom: 0.3rem;
-    margin-bottom: 0.7rem;
-    border-bottom: 1px solid var(--line);
+    margin-bottom: var(--site-space-12);
+    padding-bottom: var(--site-space-4);
+    border-bottom: 1px solid var(--hds-border-color-primary);
+    font-size: var(--hds-typography-display-200-font-size);
+    line-height: var(--hds-typography-display-200-line-height);
+    letter-spacing: var(--hds-typography-display-200-letter-spacing);
+    font-weight: var(--hds-typography-font-weight-semibold);
   }
-  .summary {
-    font-size: 0.97rem;
-  }
+  /* One grid for every category, so the label column is as wide as the
+     longest label and no wider. */
   .skills {
     display: grid;
-    gap: 0.3rem;
+    grid-template-columns: max-content 1fr;
+    gap: var(--site-space-4) var(--site-space-24);
     margin: 0;
   }
   .skills div {
-    display: grid;
-    grid-template-columns: 12.5rem 1fr;
-    gap: 1rem;
+    display: contents;
   }
   .skills dt {
-    font-weight: 600;
+    font-weight: var(--hds-typography-font-weight-semibold);
+    color: var(--hds-foreground-color-strong);
   }
   .skills dd {
     margin: 0;
-    color: var(--soft);
+    color: var(--hds-foreground-color-faint);
   }
   .job + .job {
-    margin-top: 1rem;
+    margin-top: var(--site-space-16);
   }
   .job-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 1rem;
+    gap: var(--site-space-16);
   }
   h3 {
-    font-family: var(--font-body);
-    font-size: 0.98rem;
-    font-weight: 600;
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+    letter-spacing: 0;
+    font-weight: var(--hds-typography-font-weight-semibold);
   }
   h3 span {
-    font-weight: 400;
+    font-weight: var(--hds-typography-font-weight-regular);
   }
   .dates {
     flex: none;
-    font-size: 0.85rem;
-    color: var(--soft);
-  }
-  .context {
-    font-size: 0.85rem;
-    color: var(--soft);
-    font-style: italic;
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-100-font-size);
+    font-variant-numeric: tabular-nums;
   }
   .job ul {
-    margin: 0.35rem 0 0;
-    padding-left: 1.1rem;
+    margin: var(--site-space-4) 0 0;
+    padding-left: var(--site-space-16);
   }
   .job li + li {
-    margin-top: 0.2rem;
+    margin-top: var(--site-space-4);
   }
   .job li::marker {
-    color: var(--accent);
-  }
-  .cert {
-    color: var(--ink);
+    color: var(--hds-foreground-color-faint);
   }
 
-  @media (max-width: 40rem) {
+  @media (max-width: 767px) {
     .sheet {
-      padding: 2rem 1.25rem;
+      padding: var(--site-space-32) var(--site-space-16);
       border-radius: 0;
     }
     .top,
     .job-head {
       flex-direction: column;
       align-items: flex-start;
-      gap: 0.5rem;
+      gap: var(--site-space-8);
     }
     .contact {
       text-align: left;
     }
-    .skills div {
+    .skills {
       grid-template-columns: 1fr;
-      gap: 0;
+      row-gap: 0;
     }
-    .toolbar {
-      flex-direction: column;
-      align-items: flex-start;
+    .skills dd + dt {
+      margin-top: var(--site-space-4);
     }
   }
 
   @page {
     size: Letter;
-    margin: 0.5in 0.55in;
+    margin: 0.45in 0.55in;
   }
   @media print {
     body {
-      background: #fff;
+      background: none;
     }
     .toolbar {
       display: none;
@@ -309,14 +271,46 @@ const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/
       max-width: none;
       margin: 0;
       padding: 0;
+      border-radius: 0;
       box-shadow: none;
       font-size: 9.6pt;
+      line-height: 1.4;
     }
-    .job,
-    .skills div {
-      break-inside: avoid;
+    /* One page: tighter vertical rhythm than on screen, same type sizes. */
+    .top {
+      padding-bottom: 10px;
+    }
+    .title {
+      margin-top: var(--site-space-4);
+    }
+    .contact {
+      line-height: 1.45;
+    }
+    section {
+      margin-top: var(--site-space-12);
     }
     h2 {
+      margin-bottom: 6px;
+    }
+    .skills {
+      row-gap: 2px;
+    }
+    .job + .job {
+      margin-top: 10px;
+    }
+    .job ul {
+      margin-top: 2px;
+    }
+    .job li + li {
+      margin-top: 2px;
+    }
+    /* Never split a role, the skills list, or a heading from what follows. */
+    .skills,
+    .job {
+      break-inside: avoid;
+    }
+    h2,
+    .job-head {
       break-after: avoid;
     }
   }

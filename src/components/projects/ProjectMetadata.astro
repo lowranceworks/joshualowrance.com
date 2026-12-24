@@ -1,0 +1,99 @@
+---
+// Key facts about a project as a description list. Rows render only for
+// fields the project actually has.
+import ProjectStatus from "./ProjectStatus.astro";
+import { formatProjectDate, type Project } from "../../lib/projects";
+
+interface Props {
+  project: Project;
+}
+const { status, category, startDate, completedDate, updatedDate, technologies } = Astro.props.project.data;
+---
+
+<dl class="project-meta">
+  {
+    status && (
+      <div>
+        <dt>Status</dt>
+        <dd>
+          <ProjectStatus status={status} context="detail" />
+        </dd>
+      </div>
+    )
+  }
+  <div>
+    <dt>Focus</dt>
+    <dd>{category}</dd>
+  </div>
+  {
+    startDate && (
+      <div>
+        <dt>Started</dt>
+        <dd>
+          <time datetime={startDate.toISOString().slice(0, 10)}>{formatProjectDate(startDate)}</time>
+        </dd>
+      </div>
+    )
+  }
+  {
+    completedDate && (
+      <div>
+        <dt>Completed</dt>
+        <dd>
+          <time datetime={completedDate.toISOString().slice(0, 10)}>{formatProjectDate(completedDate)}</time>
+        </dd>
+      </div>
+    )
+  }
+  {
+    updatedDate && (
+      <div>
+        <dt>Last updated</dt>
+        <dd>
+          <time datetime={updatedDate.toISOString().slice(0, 10)}>{formatProjectDate(updatedDate)}</time>
+        </dd>
+      </div>
+    )
+  }
+  {
+    technologies.length > 0 && (
+      <div>
+        <dt>Built with</dt>
+        <dd>
+          <ul class="tag-list">
+            {technologies.map((t) => (
+              <li class="tag">{t}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )
+  }
+</dl>
+
+<style>
+  .project-meta {
+    display: grid;
+    gap: var(--site-space-16);
+    margin: 0;
+  }
+  .project-meta div {
+    display: grid;
+    gap: var(--site-space-4);
+  }
+  dt {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-100-font-size);
+    line-height: var(--hds-typography-body-100-line-height);
+    font-weight: var(--hds-typography-font-weight-medium);
+  }
+  dd {
+    margin: 0;
+    color: var(--hds-foreground-color-strong);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+  dd .tag-list {
+    margin-top: var(--site-space-4);
+  }
+</style>

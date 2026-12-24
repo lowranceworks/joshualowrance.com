@@ -3,22 +3,17 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Page not found">
-  <section class="page missing">
+  <section class="container container--narrow page-body missing">
     <h1>Nothing is deployed at this path.</h1>
-    <p>The page may have moved. Start from the <a href="/">home page</a> or browse <a href="/writing">writing</a>.</p>
+    <p class="site-typography-lede">The page may have moved. Start from the <a href="/">home page</a>.</p>
   </section>
 </Base>
 
 <style>
   .missing {
-    padding-block: clamp(5rem, 14vw, 10rem);
-  }
-  h1 {
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-    max-width: 18ch;
-  }
-  p {
-    margin-top: 1.25rem;
-    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: var(--site-space-12);
+    padding-block: var(--site-space-96);
   }
 </style>

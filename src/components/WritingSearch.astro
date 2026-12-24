@@ -1,0 +1,508 @@
+---
+// Search, category, and tag filtering for /writing. The article list is
+// rendered on the server, newest first, so it works without JavaScript; the
+// controls appear only once the script is running.
+import type { CollectionEntry } from "astro:content";
+import { categories, categoryLabel } from "../data/writing";
+import type { IndexEntry } from "../lib/writing-search";
+import Icon from "./ui/Icon.astro";
+
+interface Props {
+  posts: CollectionEntry<"posts">[]; // published only, newest first
+}
+const { posts } = Astro.props;
+
+// Section headings from the Markdown body, ignoring fenced code (where "#"
+// starts a shell comment) and inline formatting.
+const headingsOf = (body = "") =>
+  [...body.replace(/^(```|~~~)[\s\S]*?^\1/gm, "").matchAll(/^#{1,4}\s+(.+?)\s*#*$/gm)].map((m) =>
+    m[1].replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, ""),
+  );
+
+const index: IndexEntry[] = posts.map((p) => ({
+  id: p.id,
+  title: p.data.title,
+  description: p.data.description,
+  tags: p.data.topics,
+  category: p.data.category,
+  categoryLabel: categoryLabel(p.data.category),
+  headings: headingsOf(p.body),
+}));
+
+// Most-used tags first, then alphabetical.
+const counts = new Map<string, number>();
+for (const p of posts) for (const t of p.data.topics) counts.set(t, (counts.get(t) ?? 0) + 1);
+const tags = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const showCounts = tags.some(([, n]) => n > 1); // all ones say nothing
+
+const plural = (n: number) => `${n} ${n === 1 ? "article" : "articles"}`;
+const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+---
+
+<div class="writing-search" data-writing-search>
+  <div class="controls" hidden data-controls>
+    <div class="categories" role="group" aria-label="Category">
+      <button type="button" aria-pressed="true" data-category="all">All</button>
+      {
+        categories.map((c) => (
+          <button type="button" aria-pressed="false" data-category={c.id} data-description={c.description}>
+            {c.label}
+          </button>
+        ))
+      }
+    </div>
+    <p class="category-note" hidden data-category-note></p>
+
+    <div class="search" role="search">
+      <label for="writing-q" class="visually-hidden">Search writing</label>
+      <Icon name="search" class="search__icon" />
+      <input
+        id="writing-q"
+        class="form-control search__input"
+        type="search"
+        placeholder="Search by title, topic, or keyword"
+        autocomplete="off"
+        spellcheck="false"
+        data-q
+      />
+      <button type="button" class="dismiss-button search__clear" aria-label="Clear search" hidden data-clear-q>
+        <Icon name="x" />
+      </button>
+    </div>
+
+    <div class="tag-bar">
+      <button type="button" class="button button--secondary" aria-haspopup="dialog" data-tag-open>
+        <Icon name="tag" />
+        Filter by tag
+        <span class="badge-count badge-count--inverted" hidden data-tag-badge></span>
+      </button>
+      <ul class="selected" aria-label="Selected tags">
+        {
+          tags.map(([tag]) => (
+            <li hidden data-selected-tag={tag}>
+              <button type="button" class="tag is-selected" aria-label={`Remove tag ${tag}`} data-remove-tag={tag}>
+                {tag}
+                <Icon name="x" />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+      <button type="button" class="link-standalone text-button" hidden data-clear-tags><span>Clear filters</span></button>
+    </div>
+
+    <dialog class="modal tag-modal" aria-labelledby="tag-dialog-title" data-tag-dialog>
+      <div class="modal__header">
+        <div>
+          <h2 id="tag-dialog-title" class="modal__title">Filter by tag</h2>
+          <p class="modal__description">Articles must have every selected tag.</p>
+        </div>
+        <button type="button" class="dismiss-button" aria-label="Close" data-modal-close>
+          <Icon name="x" />
+        </button>
+      </div>
+      <div class="modal__body">
+        <ul class="tag-list chips" aria-label="Tags">
+          {
+            tags.map(([tag, n], i) => (
+              <li>
+                <button
+                  type="button"
+                  class="tag"
+                  aria-pressed="false"
+                  data-tag={tag}
+                  aria-label={`${tag}, ${plural(n)}`}
+                  autofocus={i === 0}
+                >
+                  {tag}
+                  {showCounts && (
+                    <span class="n" aria-hidden="true">
+                      {n}
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="link-standalone text-button" data-dialog-clear><span>Clear tags</span></button>
+        <button type="button" class="button button--primary" data-modal-close>Done</button>
+      </div>
+    </dialog>
+
+    <p class="result-count" role="status" data-count>{plural(posts.length)}</p>
+  </div>
+
+  <ul class="posts" data-list>
+    {
+      posts.map((p) => (
+        <li data-id={p.id}>
+          <div class="meta">
+            <time datetime={p.data.date.toISOString()}>{fmt.format(p.data.date)}</time>
+            <span class="category">{categoryLabel(p.data.category)}</span>
+          </div>
+          <div class="stack stack--8">
+            <div class="hds-typography-display-300 hds-font-weight-semibold">
+              <a class="link-title" href={`/writing/${p.id}`}>
+                {p.data.title}
+              </a>
+            </div>
+            <p>{p.data.description}</p>
+            <ul class="tag-list" aria-label="Tags">
+              {p.data.topics.map((t) => (
+                <li>
+                  <a class="tag" href={`/writing?tags=${encodeURIComponent(t)}`} data-tag-link={t}>
+                    {t}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="empty" hidden data-empty>
+    <p><strong>No articles match these filters.</strong></p>
+    <p>Try a different search, another category, or fewer tags.</p>
+    <button type="button" class="button button--secondary" data-clear-all>Clear all filters</button>
+  </div>
+
+  <script type="application/json" data-index set:html={JSON.stringify(index).replace(/</g, "\\u003c")} />
+</div>
+
+<script>
+  import {
+    createFilter,
+    emptyState,
+    isFiltered,
+    parseState,
+    serializeState,
+    type FilterState,
+    type IndexEntry,
+  } from "../lib/writing-search";
+  import { openModal, setupModal } from "../lib/modal";
+
+  const root = document.querySelector<HTMLElement>("[data-writing-search]");
+  if (root) {
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const $$ = <T extends Element>(sel: string) => [...root.querySelectorAll<T>(sel)];
+
+    const index: IndexEntry[] = JSON.parse($("[data-index]").textContent ?? "[]");
+    const filter = createFilter(index);
+    const input = $<HTMLInputElement>("[data-q]");
+    const clearQ = $<HTMLButtonElement>("[data-clear-q]");
+    const categoryButtons = $$<HTMLButtonElement>("[data-category]");
+    const tagButtons = $$<HTMLButtonElement>("[data-tag]");
+    const tagLinks = $$<HTMLAnchorElement>("[data-tag-link]");
+    const clearTags = $<HTMLButtonElement>("[data-clear-tags]");
+    const categoryNote = $<HTMLElement>("[data-category-note]");
+    const tagDialog = $<HTMLDialogElement>("[data-tag-dialog]");
+    const tagOpen = $<HTMLButtonElement>("[data-tag-open]");
+    const badge = $<HTMLElement>("[data-tag-badge]");
+    const selectedItems = $$<HTMLElement>("[data-selected-tag]");
+    const count = $<HTMLElement>("[data-count]");
+    const list = $<HTMLElement>("[data-list]");
+    const empty = $<HTMLElement>("[data-empty]");
+    const items = new Map($$<HTMLElement>("[data-list] > li").map((li) => [li.dataset.id!, li]));
+
+    const categoryIds = categoryButtons.map((b) => b.dataset.category!);
+    const tagIds = tagButtons.map((b) => b.dataset.tag!);
+    const read = () => parseState(location.search, categoryIds, tagIds);
+    let state: FilterState = read();
+
+    const plural = (n: number) => `${n} ${n === 1 ? "article" : "articles"}`;
+
+    const render = () => {
+      if (input.value !== state.q) input.value = state.q;
+      clearQ.hidden = !state.q;
+      for (const b of categoryButtons) b.setAttribute("aria-pressed", String(b.dataset.category === state.category));
+      const description = categoryButtons.find((b) => b.dataset.category === state.category)?.dataset.description;
+      categoryNote.textContent = description ?? "";
+      categoryNote.hidden = !description;
+      for (const b of tagButtons) b.setAttribute("aria-pressed", String(state.tags.includes(b.dataset.tag!)));
+      for (const li of selectedItems) li.hidden = !state.tags.includes(li.dataset.selectedTag!);
+      for (const a of tagLinks) a.classList.toggle("is-selected", state.tags.includes(a.dataset.tagLink!));
+      clearTags.hidden = state.tags.length === 0;
+      badge.hidden = state.tags.length === 0;
+      badge.textContent = String(state.tags.length);
+      tagOpen.setAttribute(
+        "aria-label",
+        state.tags.length ? `Filter by tag, ${state.tags.length} selected` : "Filter by tag",
+      );
+
+      // Show matches in order (relevance when searching, newest first
+      // otherwise) and move the rest out of the way.
+      const ids = filter(state);
+      const shown = new Set(ids);
+      for (const id of ids) list.append(items.get(id)!);
+      for (const [id, li] of items) {
+        li.hidden = !shown.has(id);
+        if (li.hidden) list.append(li);
+      }
+      empty.hidden = ids.length > 0;
+      const total = items.size;
+      const text = isFiltered(state) ? `${ids.length} of ${plural(total)}` : plural(total);
+      if (count.textContent !== text) count.textContent = text;
+    };
+
+    // Discrete changes get their own history entry; typing only replaces the
+    // current one, a moment after the last keystroke.
+    let typing: number | undefined;
+    const commit = (next: Partial<FilterState>, mode: "push" | "replace" = "push") => {
+      state = { ...state, ...next };
+      render();
+      const url = `${location.pathname}${serializeState(state)}${location.hash}`;
+      clearTimeout(typing);
+      if (mode === "replace") {
+        typing = window.setTimeout(() => history.replaceState(null, "", url), 250);
+      } else if (url !== `${location.pathname}${location.search}${location.hash}`) {
+        history.pushState(null, "", url);
+      }
+    };
+
+    const toggleTag = (tag: string) =>
+      commit({ tags: state.tags.includes(tag) ? state.tags.filter((t) => t !== tag) : [...state.tags, tag].sort() });
+
+    input.addEventListener("input", () => commit({ q: input.value }, "replace"));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && input.value) {
+        e.preventDefault();
+        commit({ q: "" });
+      }
+    });
+    clearQ.addEventListener("click", () => {
+      commit({ q: "" });
+      input.focus();
+    });
+    for (const b of categoryButtons) b.addEventListener("click", () => commit({ category: b.dataset.category! }));
+    for (const b of tagButtons) b.addEventListener("click", () => toggleTag(b.dataset.tag!));
+    for (const a of tagLinks) {
+      a.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+        e.preventDefault();
+        toggleTag(a.dataset.tagLink!);
+      });
+    }
+    clearTags.addEventListener("click", () => commit({ tags: [] }));
+    for (const b of $$<HTMLButtonElement>("[data-remove-tag]")) {
+      b.addEventListener("click", () => {
+        toggleTag(b.dataset.removeTag!);
+        tagOpen.focus(); // the button just removed is now hidden
+      });
+    }
+    setupModal(tagDialog);
+    tagOpen.addEventListener("click", () => openModal(tagDialog, tagOpen));
+    $("[data-dialog-clear]").addEventListener("click", () => commit({ tags: [] }));
+    $("[data-clear-all]").addEventListener("click", () => {
+      commit({ ...emptyState });
+      input.focus();
+    });
+    window.addEventListener("popstate", () => {
+      clearTimeout(typing);
+      state = read();
+      render();
+    });
+
+    $<HTMLElement>("[data-controls]").hidden = false;
+    render();
+  }
+</script>
+
+<style>
+  .controls {
+    display: grid;
+    gap: var(--site-space-16);
+    margin-bottom: var(--site-space-32);
+  }
+  .controls[hidden] {
+    display: none;
+  }
+
+  /* Category filter, styled like Helios Tabs with a pressed indicator. */
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--site-space-4);
+    border-bottom: 1px solid var(--site-color-divider);
+  }
+  .categories button {
+    min-height: var(--hds-tabs-tab-height-medium);
+    padding: 0 var(--site-space-12);
+    border: 0;
+    border-radius: var(--hds-border-radius-small) var(--hds-border-radius-small) 0 0;
+    background: none;
+    color: var(--hds-foreground-color-primary);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+    font-weight: var(--hds-typography-font-weight-medium);
+    box-shadow: inset 0 calc(-1 * var(--hds-tabs-indicator-height)) 0 transparent;
+    cursor: pointer;
+  }
+  .categories button:first-child {
+    margin-left: calc(-1 * var(--site-space-12));
+  }
+  .categories button:hover {
+    color: var(--hds-foreground-color-strong);
+    background: var(--hds-surface-color-interactive-hover);
+  }
+  .categories button[aria-pressed="true"] {
+    color: var(--hds-foreground-color-strong);
+    box-shadow: inset 0 calc(-1 * var(--hds-tabs-indicator-height)) 0 var(--hds-foreground-color-action);
+  }
+  .categories button:focus-visible {
+    outline-offset: calc(-1 * var(--hds-focus-ring-width-external));
+  }
+
+  .category-note {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+  .category-note[hidden] {
+    display: none;
+  }
+
+  /* Search: Helios TextInput (search) with leading icon and clear button. */
+  .search {
+    position: relative;
+  }
+  .search :global(.search__icon) {
+    position: absolute;
+    top: 50%;
+    left: var(--site-space-12);
+    color: var(--hds-foreground-color-faint);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .search__input {
+    padding-inline: calc(var(--site-space-12) + 16px + var(--site-space-8)) var(--site-space-48);
+    appearance: none;
+  }
+  .search__input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  .search__clear {
+    position: absolute;
+    top: 50%;
+    right: var(--site-space-8);
+    transform: translateY(-50%);
+  }
+  .search__clear[hidden] {
+    display: none;
+  }
+
+  .tag-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--site-space-8) var(--site-space-12);
+  }
+  .tag-bar :global(.badge-count[hidden]) {
+    display: none;
+  }
+  .selected {
+    display: contents;
+    list-style: none;
+  }
+  .selected li[hidden] {
+    display: none;
+  }
+
+  /* Text-only action (Clear filters/tags): Link::Standalone on a <button>. */
+  .text-button {
+    padding-inline: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .text-button[hidden] {
+    display: none;
+  }
+
+  .chips .n {
+    color: inherit;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-count {
+    padding-top: var(--site-space-16);
+    border-top: 1px solid var(--site-color-divider);
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+
+  .posts {
+    display: grid;
+    gap: var(--site-space-32);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .posts > li {
+    display: grid;
+    gap: var(--site-space-8);
+  }
+  .posts > li[hidden] {
+    display: none;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--site-space-12);
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+    font-variant-numeric: tabular-nums;
+  }
+  .category {
+    color: var(--hds-foreground-color-primary);
+    font-weight: var(--hds-typography-font-weight-medium);
+  }
+  .posts p {
+    max-width: var(--site-container-narrow-width);
+    color: var(--hds-foreground-color-faint);
+  }
+
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--site-space-8);
+    padding: var(--site-space-32);
+    border: 1px dashed var(--hds-border-color-strong);
+    border-radius: var(--hds-border-radius-medium);
+    text-align: center;
+  }
+  .empty[hidden] {
+    display: none;
+  }
+  .empty p + p {
+    color: var(--hds-foreground-color-faint);
+  }
+  .empty .button {
+    margin-top: var(--site-space-16);
+  }
+
+  @media (min-width: 768px) {
+    .posts > li {
+      grid-template-columns: 9rem minmax(0, 1fr);
+      gap: var(--site-space-32);
+    }
+    .meta {
+      display: grid;
+      align-content: start;
+      gap: var(--site-space-4);
+      padding-top: calc(
+        (
+            var(--hds-typography-display-300-font-size) * var(--hds-typography-display-300-line-height) -
+              var(--hds-typography-body-200-font-size) * var(--hds-typography-body-200-line-height)
+          ) / 2
+      );
+    }
+  }
+</style>
