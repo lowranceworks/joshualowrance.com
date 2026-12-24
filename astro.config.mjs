@@ -4,7 +4,7 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: "https://joshualowrance.com",
-  trailingSlash: "ignore",
+  trailingSlash: "never",
   devToolbar: { enabled: false },
   integrations: [sitemap()],
   markdown: {
