@@ -27,10 +27,3 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Contact worker
-        working-directory: workers/contact
-        run: |
-          npm ci
-          npm run check
-          npm test
-          npx wrangler deploy --dry-run

@@ -49,7 +49,6 @@ scripts/resume-pdf.mjs   # Renders /resume to public/joshua-lowrance-resume.pdf
 scripts/og-image.mjs     # Renders the social sharing image to public/og.png
 scripts/hds-themes.mjs   # Generates src/styles/hds-themes.css from @hashicorp/design-system-tokens
 test/                    # node:test suites (design system); pod.yaml for container tests
-workers/contact/         # Cloudflare Worker behind POST /api/contact
 ```
 
 ## Design system
@@ -146,20 +145,3 @@ The container listens on 8080, runs as a non-root user, and exposes `/healthz` f
 | `ci.yaml` | PR to `main` | `astro check`, `npm test`, and build |
 | `publish.yaml` | Push to `main` | Build the image, smoke test every hostname, push to GHCR |
 
-## Contact form
-
-The form (`src/components/ContactForm.astro`) is used inline on `/contact` and in the site-wide dialog, which opens from any link to `/contact`. It posts to `/api/contact`. On the live site, a Cloudflare Worker route answers that path before the request reaches nginx; the container itself has no API. Validation rules live in `src/lib/contact.ts` and are shared by the browser and the Worker.
-
-The Worker sends mail through Cloudflare Email Service's `send_email` binding. It needs no secrets, and sending to a verified destination address is free. Before the first deploy:
-
-1. Enable Email Routing for `joshualowrance.com` and verify `joshua@lowranceworks.com` as a destination address.
-2. Onboard `joshualowrance.com` for Email Sending so `contact@joshualowrance.com` can send.
-
-```sh
-cd workers/contact
-npm ci
-npm run check && npm test
-npx wrangler deploy
-```
-
-Rate limit: 3 messages a minute per IP address (per Cloudflare location). Logs carry only error codes, never message contents, names, emails, or IP addresses.

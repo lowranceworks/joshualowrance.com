@@ -1,13 +1,52 @@
 ---
 import Base from "../layouts/Base.astro";
-import ContactForm from "../components/ContactForm.astro";
+import Icon from "../components/ui/Icon.astro";
 import PageHeader from "../components/ui/PageHeader.astro";
 import { contactCopy } from "../data/contact";
+import { person } from "../data/profile";
+
+const channels = [
+  { label: "Email", icon: "mail", text: person.email, href: `mailto:${person.email}` },
+  { label: "LinkedIn", icon: "linkedin", text: "linkedin.com/in/lowranceworks", href: person.linkedin },
+] as const;
 ---
 
 <Base title="Contact" description={contactCopy.description}>
   <div class="container container--narrow page-body">
     <PageHeader title={contactCopy.heading} description={contactCopy.description} />
-    <ContactForm idPrefix="contact" />
+    <ul class="list-reset stack stack--16 channels">
+      {
+        channels.map((c) => (
+          <li class="card channel">
+            <span class="icon-tile">
+              <Icon name={c.icon} size={24} />
+            </span>
+            <div class="stack stack--4">
+              <span class="channel__label">{c.label}</span>
+              <a class="link-standalone" href={c.href}>
+                <span>{c.text}</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </Base>
+
+<style>
+  .channel {
+    display: flex;
+    gap: var(--site-space-16);
+    align-items: center;
+  }
+  .channel__label {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-100-font-size);
+    line-height: var(--hds-typography-body-100-line-height);
+    font-weight: var(--hds-typography-font-weight-medium);
+  }
+  .channel a {
+    overflow-wrap: anywhere;
+  }
+</style>
