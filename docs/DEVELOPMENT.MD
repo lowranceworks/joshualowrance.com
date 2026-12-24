@@ -16,6 +16,7 @@ npm run check      # astro check (types and templates)
 npm test           # design-system tests: token provenance, WCAG contrast, no raw colors
 npm run build      # static output in dist/
 npm run preview    # serve dist/
+npm run preview:worker  # serve dist/ the way the Worker does (headers, 404, trailing slashes)
 ```
 
 ## Where things live
@@ -45,6 +46,8 @@ src/
   components/ui/         # Shared UI primitives (Button, Icon, PageHeader, ThemeSwitcher, …)
   lib/theme.ts           # Theme preference (system/light/dark) shared by script and switcher
 deploy/nginx/            # nginx config baked into the image
+wrangler.jsonc           # Cloudflare Worker (static assets only); no routes
+public/_headers          # Response headers on the Worker (mirrors deploy/nginx)
 scripts/resume-pdf.mjs   # Renders /resume to public/joshua-lowrance-resume.pdf
 scripts/og-image.mjs     # Renders the social sharing image to public/og.png
 scripts/hds-themes.mjs   # Generates src/styles/hds-themes.css from @hashicorp/design-system-tokens
@@ -120,6 +123,16 @@ Without `CHROMIUM_PATH`, the script uses Playwright's Chromium (`npx playwright 
 CHROMIUM_PATH=/path/to/chromium npm run og:image
 ```
 
+## Hosting
+
+The site is the `joshualowrance-com` Cloudflare Worker, which serves `dist/` as static assets with no Worker script. `deploy.yaml` runs `wrangler deploy` on every push to `main`.
+
+- **This repo** owns the Worker's content and behavior: `wrangler.jsonc` (404 page, trailing slashes) and `public/_headers` (security and cache headers).
+- **[`lowranceworks/cloudflare-terraform`](https://github.com/lowranceworks/cloudflare-terraform)** owns the custom domain, the `www`, `resume` and lowranceworks.com redirects, zone settings, and the deploy token. `wrangler.jsonc` sets no routes or custom domains, and the Worker's name is the contract between the two repos.
+- URLs have no trailing slash (`trailingSlash: "never"`): `/about/` redirects to `/about`, matching the canonical URLs and the sitemap.
+
+Deploys need the `CLOUDFLARE_API_TOKEN` secret (token `joshualowrance-com-deploy`, Workers Scripts Write) and the `CLOUDFLARE_ACCOUNT_ID` variable.
+
 ## Container build and test
 
 ```sh
@@ -142,6 +155,7 @@ The container listens on 8080, runs as a non-root user, and exposes `/healthz` f
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `ci.yaml` | PR to `main` | `astro check`, `npm test`, and build |
+| `ci.yaml` | PR to `main` | `astro check`, `npm test`, build, and `wrangler deploy --dry-run` |
+| `deploy.yaml` | Push to `main` | Check, test, build, and `wrangler deploy` the Worker |
 | `publish.yaml` | Push to `main` | Build the image, smoke test every hostname, push to GHCR |
 
