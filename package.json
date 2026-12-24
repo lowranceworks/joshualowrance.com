@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:worker": "wrangler dev",
     "check": "astro check",
     "resume:pdf": "node scripts/resume-pdf.mjs",
     "og:image": "node scripts/og-image.mjs",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "playwright-core": "^1.66.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "4.177.0"
   }
 }
