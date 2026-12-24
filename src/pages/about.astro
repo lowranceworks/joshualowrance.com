@@ -2,12 +2,10 @@
 // About: who I am and how I think. Accomplishments live on /experience and
 // /resume, independent work on /projects; this page links to them rather than
 // repeating them.
-import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Button from "../components/ui/Button.astro";
 import Icon from "../components/ui/Icon.astro";
-import photo from "../assets/headshot.png";
-import { person, philosophy, principles } from "../data/profile";
+import { philosophy, principles } from "../data/profile";
 import { personJsonLd } from "../data/seo";
 ---
 
@@ -24,9 +22,6 @@ import { personJsonLd } from "../data/seo";
           I'm an engineer based in Central Texas with over eight years of experience across software delivery,
           infrastructure, and automation engineering.
         </p>
-      </div>
-      <div class="photo">
-        <Image src={photo} alt={`Portrait of ${person.name}`} widths={[240, 360, 480]} sizes="12rem" />
       </div>
     </header>
 
@@ -95,25 +90,7 @@ import { personJsonLd } from "../data/seo";
 
 <style>
   .intro {
-    display: grid;
-    gap: var(--site-space-32);
-    align-items: center;
     margin-bottom: var(--site-space-48);
-  }
-  /* Phones: portrait centered above the text. */
-  .photo {
-    grid-row: 1;
-    justify-self: center;
-    width: min(50%, 12rem);
-  }
-  /* Same treatment as the home page portrait. */
-  .photo :global(img) {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--hds-border-radius-large);
-    box-shadow: var(--hds-surface-mid-box-shadow);
   }
 
   /* Sections share the .prose rhythm. The column is narrower than the
@@ -177,15 +154,5 @@ import { personJsonLd } from "../data/seo";
     margin-top: var(--site-space-48);
     padding-top: var(--site-space-32);
     border-top: 1px solid var(--site-color-divider);
-  }
-
-  @media (min-width: 768px) {
-    .intro {
-      grid-template-columns: minmax(0, 1fr) 12rem;
-    }
-    .photo {
-      grid-row: auto;
-      width: 100%;
-    }
   }
 </style>
