@@ -13,6 +13,7 @@ export const iconNames = [
   "layers",
   "linkedin",
   "mail",
+  "menu",
   "monitor",
   "moon",
   "printer",
