@@ -1,0 +1,23 @@
+---
+// Applies a saved Light/Dark choice before first paint, so there is no flash
+// of the wrong theme. "System" needs no script: with no data-theme attribute,
+// CSS follows prefers-color-scheme (src/styles/hds-themes.css).
+// Place in <head>, before any stylesheet-dependent content renders.
+import { themeColor, themeStorageKey } from "../lib/theme";
+---
+
+<meta name="theme-color" content={themeColor.light} media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content={themeColor.dark} media="(prefers-color-scheme: dark)" />
+<script is:inline define:vars={{ themeStorageKey, themeColor }}>
+  try {
+    const choice = localStorage.getItem(themeStorageKey);
+    if (choice === "light" || choice === "dark") {
+      document.documentElement.dataset.theme = choice;
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = themeColor[choice];
+    }
+  } catch {
+    // Storage blocked: follow the operating system.
+  }
+</script>
+<!-- Without JavaScript the switcher can't work; the OS preference still applies. -->
+<noscript><style>[data-theme-switcher]{display:none}</style></noscript>

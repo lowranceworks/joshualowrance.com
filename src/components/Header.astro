@@ -1,0 +1,164 @@
+---
+import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
+import { isCurrent, primaryNav } from "../data/navigation";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<header class="site-header">
+  <div class="container site-header__bar">
+    <a class="site-header__home" href="/" aria-current={path === "/" ? "page" : undefined}>Joshua Lowrance</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul class="list-reset">
+        {
+          primaryNav.map((l) => (
+            <li>
+              <a href={l.href} aria-current={isCurrent(path, l.href) ? "page" : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <ThemeSwitcher />
+  </div>
+</header>
+
+<style>
+  /* Sticky from tablet up. On phones the two-row header would cover too much
+     of the screen, so it scrolls away with the page. */
+  .site-header {
+    position: relative;
+    top: 0;
+    z-index: var(--site-z-header);
+    background: var(--site-color-header-surface);
+    border-bottom: 1px solid var(--site-color-divider);
+  }
+
+  /* Small screens: name and theme on the first row, navigation below. */
+  .site-header__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "home theme"
+      "nav nav";
+    align-items: center;
+    column-gap: var(--site-space-16);
+    padding-top: var(--site-space-12);
+  }
+
+  .site-header__home {
+    grid-area: home;
+    justify-self: start;
+    font-family: var(--hds-typography-display-300-font-family);
+    font-size: var(--hds-typography-display-300-font-size);
+    line-height: var(--hds-typography-display-300-line-height);
+    letter-spacing: var(--hds-typography-display-300-letter-spacing);
+    font-weight: var(--hds-typography-font-weight-semibold);
+    color: var(--hds-foreground-color-strong);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-header__home:hover {
+    color: var(--hds-foreground-color-strong);
+    text-decoration: underline;
+  }
+
+  .site-header :global(.theme-switcher) {
+    grid-area: theme;
+  }
+
+  .site-nav {
+    grid-area: nav;
+    min-width: 0;
+    margin-top: var(--site-space-4);
+  }
+
+  /* Small screens: links wrap onto a second row so every destination stays
+     visible (no hidden horizontal scroll). */
+  .site-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--site-space-4);
+  }
+
+  /* Links read like Helios Tabs: an indicator marks the current page. */
+  .site-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--site-space-12);
+    border-radius: var(--hds-border-radius-small) var(--hds-border-radius-small) 0 0;
+    color: var(--hds-foreground-color-primary);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+    font-weight: var(--hds-typography-font-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: inset 0 calc(-1 * var(--hds-tabs-indicator-height)) 0 transparent;
+  }
+
+  .site-nav li:first-child a {
+    margin-left: calc(-1 * var(--site-space-12));
+  }
+
+
+  @media (max-width: 767px) {
+    .site-nav a {
+      padding-inline: var(--site-space-8);
+    }
+    .site-nav li:first-child a {
+      margin-left: calc(-1 * var(--site-space-8));
+    }
+  }
+
+  .site-nav a:hover {
+    color: var(--hds-foreground-color-strong);
+    background: var(--hds-surface-color-interactive-hover);
+  }
+
+  .site-nav a[aria-current="page"] {
+    color: var(--hds-foreground-color-strong);
+    box-shadow: inset 0 calc(-1 * var(--hds-tabs-indicator-height)) 0 var(--hds-foreground-color-action);
+  }
+
+  .site-nav a:focus-visible {
+    outline: var(--site-focus-ring-control);
+    outline-offset: calc(-1 * var(--hds-focus-ring-width-external));
+  }
+
+  @media (min-width: 768px) {
+    .site-header {
+      position: sticky;
+    }
+
+    .site-header__bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "home nav theme";
+      min-height: var(--site-header-height);
+      padding-top: 0;
+    }
+
+    .site-nav {
+      align-self: stretch;
+      margin-top: 0;
+      justify-self: end;
+    }
+
+    .site-nav ul {
+      flex-wrap: nowrap;
+      height: 100%;
+    }
+
+    .site-nav a {
+      height: 100%;
+      border-radius: 0;
+    }
+
+    .site-nav li:first-child a {
+      margin-left: 0;
+    }
+  }
+</style>

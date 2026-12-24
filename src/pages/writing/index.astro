@@ -1,0 +1,58 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import WritingSearch from "../../components/WritingSearch.astro";
+import PageHeader from "../../components/ui/PageHeader.astro";
+import SectionHeader from "../../components/ui/SectionHeader.astro";
+import { writingDescription } from "../../data/writing";
+
+// Drafts never reach the listing or the search index.
+const posts = (await getCollection("posts", (p) => !p.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const notes = await getCollection("notes");
+---
+
+<Base title="Writing" description={writingDescription}>
+  <div class="container page-body">
+    <PageHeader title="Writing" description={writingDescription} />
+
+    <WritingSearch posts={posts} />
+
+    <section class="notes" aria-labelledby="notes-heading">
+      <SectionHeader
+        id="notes-heading"
+        title="Guides"
+        description="Step-by-step procedures that live next to the code they operate."
+      />
+      <ul class="list-reset stack stack--24">
+        {
+          notes.map((n) => (
+            <li class="stack stack--4">
+              <a class="link-title note-title" href={n.data.url}>
+                {n.data.title}
+              </a>
+              <p>{n.data.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .notes {
+    margin-top: var(--site-space-64);
+    padding-top: var(--site-space-48);
+    border-top: 1px solid var(--site-color-divider);
+  }
+  .note-title {
+    font-weight: var(--hds-typography-font-weight-semibold);
+  }
+  .notes p {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+</style>

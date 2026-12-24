@@ -1,0 +1,114 @@
+---
+// Theme selector following the Helios theme selection pattern: a dropdown
+// titled "Theme" with System / Light / Dark checkmark items (monitor, sun,
+// moon icons). Built as a disclosure: the toggle shows and hides a list of
+// buttons with aria-pressed. The toggle icon is driven by CSS from the
+// data-theme attribute, so it is right before any script runs.
+import Icon from "./Icon.astro";
+import { themeChoices } from "../../lib/theme";
+---
+
+<div class="dropdown theme-switcher" data-theme-switcher>
+  <button
+    type="button"
+    class="button button--secondary theme-switcher__toggle"
+    aria-expanded="false"
+    aria-controls="theme-switcher-menu"
+    data-theme-toggle
+  >
+    {
+      themeChoices.map((c) => (
+        <span class="theme-switcher__current" data-for={c.id}>
+          <Icon name={c.icon} />
+        </span>
+      ))
+    }
+    <Icon name="chevron-down" />
+    <span class="visually-hidden">Theme</span>
+  </button>
+  <div class="dropdown__content" id="theme-switcher-menu" hidden data-theme-menu>
+    <p class="dropdown__title" id="theme-switcher-title">Theme</p>
+    <ul class="list-reset" aria-labelledby="theme-switcher-title">
+      {
+        themeChoices.map((c) => (
+          <li>
+            <button type="button" class="dropdown__item" aria-pressed="false" data-theme-choice={c.id}>
+              <Icon name={c.icon} />
+              <span>{c.label}</span>
+              <Icon name="check" class="dropdown__check" />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .theme-switcher__toggle {
+    gap: var(--site-space-4);
+    padding-inline: var(--site-space-8);
+  }
+  .theme-switcher__current {
+    display: none;
+  }
+  /* Show the icon for the active choice. */
+  :global(:root:not([data-theme])) .theme-switcher__current[data-for="system"],
+  :global(:root[data-theme="light"]) .theme-switcher__current[data-for="light"],
+  :global(:root[data-theme="dark"]) .theme-switcher__current[data-for="dark"] {
+    display: block;
+  }
+</style>
+
+<script>
+  import { applyThemeChoice, readThemeChoice, themeStorageKey, type ThemeChoice } from "../../lib/theme";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-theme-switcher]")) {
+    const toggle = root.querySelector<HTMLButtonElement>("[data-theme-toggle]")!;
+    const menu = root.querySelector<HTMLElement>("[data-theme-menu]")!;
+    const options = [...root.querySelectorAll<HTMLButtonElement>("[data-theme-choice]")];
+
+    const sync = () => {
+      const choice = readThemeChoice();
+      for (const o of options) o.setAttribute("aria-pressed", String(o.dataset.themeChoice === choice));
+      const label = options.find((o) => o.dataset.themeChoice === choice)?.textContent?.trim() ?? "";
+      toggle.setAttribute("aria-label", `Theme: ${label}`);
+    };
+
+    const open = (value: boolean, { focusToggle = false } = {}) => {
+      menu.hidden = !value;
+      toggle.setAttribute("aria-expanded", String(value));
+      if (!value && focusToggle) toggle.focus();
+    };
+
+    toggle.addEventListener("click", () => open(menu.hidden !== false));
+    for (const o of options) {
+      o.addEventListener("click", () => {
+        applyThemeChoice(o.dataset.themeChoice as ThemeChoice);
+        sync();
+        open(false, { focusToggle: true });
+      });
+    }
+    root.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) {
+        e.stopPropagation();
+        open(false, { focusToggle: true });
+      }
+    });
+    // Close when focus or a click leaves the switcher.
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains(e.relatedTarget as Node | null)) open(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (!root.contains(e.target as Node)) open(false);
+    });
+    // Keep tabs in sync when the choice changes in another tab.
+    window.addEventListener("storage", (e) => {
+      if (e.key !== themeStorageKey) return;
+      applyThemeChoice(readThemeChoice());
+      sync();
+    });
+
+    sync();
+  }
+</script>

@@ -1,0 +1,301 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Button from "../components/ui/Button.astro";
+import Icon from "../components/ui/Icon.astro";
+import SectionHeader from "../components/ui/SectionHeader.astro";
+import FeaturedProjects from "../components/projects/FeaturedProjects.astro";
+import headshot from "../assets/headshot-2026-12-01.png";
+import { brand, currentRole, expertise, person } from "../data/profile";
+import { personJsonLd } from "../data/seo";
+
+const posts = (await getCollection("posts", (p) => !p.data.draft && p.data.category === "engineering"))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const fmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+// Split a capability body around its link text, if it has one.
+const parts = (body: string, link?: { text: string }) => {
+  const i = link ? body.indexOf(link.text) : -1;
+  return i < 0 ? { before: body } : { before: body.slice(0, i), after: body.slice(i + link!.text.length) };
+};
+---
+
+<Base jsonLd={personJsonLd}>
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container hero__inner">
+      <div class="stack stack--24">
+        <p class="hero__eyebrow">
+          <strong>{person.name}</strong><span aria-hidden="true">·</span><span>{person.discipline}</span>
+        </p>
+        <h1 id="hero-heading" class="site-typography-display-600">{brand.headline}</h1>
+        <p class="site-typography-lede hero__lede">{brand.description}</p>
+        <div class="button-set">
+          <Button href="/projects" size="large">Explore my work</Button>
+          <Button href="/resume" variant="secondary" size="large">View resume</Button>
+        </div>
+        <ul class="list-reset cluster cluster--24" aria-label="Elsewhere">
+          <li>
+            <a class="link-standalone link-standalone--secondary" href={person.github}>
+              <Icon name="github" /><span>GitHub</span>
+            </a>
+          </li>
+          <li>
+            <a class="link-standalone link-standalone--secondary" href={person.linkedin}>
+              <Icon name="linkedin" /><span>LinkedIn</span>
+            </a>
+          </li>
+          <li>
+            <a class="link-standalone link-standalone--secondary" href={`mailto:${person.email}`}>
+              <Icon name="mail" /><span>{person.email}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="hero__portrait">
+        <Image
+          src={headshot}
+          alt={`Portrait of ${person.name}`}
+          widths={[320, 480, 640]}
+          sizes="(min-width: 68rem) 18rem, 50vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section id="expertise" class="section section--band" aria-labelledby="expertise-heading">
+    <div class="container">
+      <SectionHeader
+        id="expertise-heading"
+        title="What I do"
+        description="My passion is designing systems that automate work, abstract complexity, and empower engineering teams. I bring together DevOps, GitOps, and infrastructure as code to turn operational challenges into reusable, self-service capabilities."
+      />
+      <ul class="list-reset grid grid--3 capabilities">
+        {
+          expertise.map((c) => {
+            const { before, after } = parts(c.body, c.link);
+            return (
+              <li class="capability">
+                <span class="icon-tile">
+                  <Icon name={c.icon} size={24} />
+                </span>
+                <h3>{c.title}</h3>
+                <p>
+                  {before}
+                  {c.link && after !== undefined && <a href={c.link.href}>{c.link.text}</a>}
+                  {after}
+                </p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <FeaturedProjects />
+
+  <section id="experience" class="section" aria-labelledby="experience-heading">
+    <div class="container">
+      <SectionHeader
+        id="experience-heading"
+        title="Experience"
+        description="Eight years of turning manual operations into automated platforms."
+      />
+      <p class="current">
+        <span class="site-typography-label">Currently</span>
+        <span><strong>{currentRole.role}</strong>, {currentRole.company}</span>
+        <span class="current__since">Since {currentRole.start}</span>
+      </p>
+      <a class="link-standalone section-more" href="/experience">
+        <span>Full experience</span>
+        <Icon name="arrow-right" />
+      </a>
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="section" aria-labelledby="writing-heading">
+        <div class="container">
+          <SectionHeader id="writing-heading" title="Recent writing" />
+          <ul class="list-reset posts">
+            {posts.map((p) => (
+              <li>
+                <time datetime={p.data.date.toISOString()}>{fmt.format(p.data.date)}</time>
+                <div class="stack stack--4">
+                  <div class="hds-typography-display-300 hds-font-weight-semibold">
+                    <a class="link-title" href={`/writing/${p.id}`}>
+                      {p.data.title}
+                    </a>
+                  </div>
+                  <p>{p.data.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <a class="link-standalone section-more" href="/writing">
+            <span>All writing</span>
+            <Icon name="arrow-right" />
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="contact-heading">
+    <div class="container">
+      <div class="card contact stack stack--16">
+        <h2 id="contact-heading">Get in touch</h2>
+        <p>Questions, ideas, intros, or just to say hello.</p>
+        <div class="button-set">
+          <Button href="/contact">Contact me</Button>
+          {
+            person.calendly && (
+              <Button href={person.calendly} variant="secondary">
+                Book a call
+              </Button>
+            )
+          }
+          <Button href={`mailto:${person.email}`} variant="secondary" icon="mail">{person.email}</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--site-space-48);
+  }
+  .hero__inner {
+    display: grid;
+    gap: var(--site-space-32);
+    align-items: center;
+  }
+  .hero__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--site-space-4) var(--site-space-8);
+    color: var(--hds-foreground-color-faint);
+  }
+  .hero__eyebrow strong {
+    color: var(--hds-foreground-color-strong);
+  }
+  .hero h1 {
+    max-width: 22ch;
+  }
+  .hero__lede {
+    max-width: 40rem;
+  }
+  .hero__portrait {
+    grid-row: 1;
+    width: min(50%, 12rem);
+  }
+  .hero__portrait :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--hds-border-radius-large);
+    box-shadow: var(--hds-surface-mid-box-shadow);
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding-block: var(--site-space-64);
+    }
+  }
+
+  @media (min-width: 1088px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: var(--site-space-64);
+    }
+    .hero__portrait {
+      grid-row: auto;
+      width: 100%;
+    }
+  }
+
+  /* Capabilities: unframed blocks (icon, heading, paragraph), so they read
+     differently from the project cards that follow. */
+  .capabilities {
+    row-gap: var(--site-space-32);
+    column-gap: var(--site-space-48);
+  }
+  .capability {
+    display: grid;
+    align-content: start;
+    gap: var(--site-space-12);
+  }
+  .capability p {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+
+  .current {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--site-space-4) var(--site-space-12);
+    align-items: baseline;
+  }
+  .current strong {
+    color: var(--hds-foreground-color-strong);
+  }
+  .current__since {
+    color: var(--hds-foreground-color-faint);
+  }
+
+  .posts {
+    display: grid;
+    gap: var(--site-space-32);
+  }
+  .posts li {
+    display: grid;
+    gap: var(--site-space-4);
+  }
+  .posts time {
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+    font-variant-numeric: tabular-nums;
+  }
+  .posts p {
+    max-width: var(--site-container-narrow-width);
+    color: var(--hds-foreground-color-faint);
+  }
+
+  @media (min-width: 768px) {
+    .posts li {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: var(--site-space-32);
+    }
+    .posts time {
+      text-align: right;
+      padding-top: calc(
+        (
+            var(--hds-typography-display-300-font-size) * var(--hds-typography-display-300-line-height) -
+              var(--hds-typography-body-200-font-size) * var(--hds-typography-body-200-line-height)
+          ) / 2
+      );
+    }
+  }
+
+  .contact {
+    padding: var(--site-space-32);
+  }
+  .contact p {
+    color: var(--hds-foreground-color-faint);
+  }
+  @media (min-width: 768px) {
+    .contact {
+      padding: var(--site-space-48);
+    }
+  }
+</style>

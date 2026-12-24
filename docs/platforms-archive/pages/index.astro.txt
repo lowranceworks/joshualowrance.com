@@ -1,0 +1,55 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import PlatformList from "../../components/PlatformList.astro";
+
+const all = (await getCollection("platforms", (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const professional = all.filter((p) => p.data.status === "professional");
+const personal = all.filter((p) => p.data.status !== "professional");
+---
+
+<Base
+  title="Platforms"
+  description="Case studies in platform engineering, GitOps, infrastructure as code, and automation, from production work at Major League Baseball and Avaya to personal platforms."
+>
+  <div class="page wrap">
+    <header class="section-head intro">
+      <h1>Platforms</h1>
+      <p>
+        Case studies in the problem, the architecture, and the decisions behind each platform. Work done for employers
+        is kept at the level of my resume; personal projects go into as much detail as is useful.
+      </p>
+    </header>
+
+    <section aria-labelledby="professional-heading">
+      <h2 id="professional-heading">Professional experience</h2>
+      <p class="sub">Built and operated for employers.</p>
+      <PlatformList entries={professional} />
+    </section>
+
+    <section aria-labelledby="personal-heading">
+      <h2 id="personal-heading">Personal platforms</h2>
+      <p class="sub">Built on my own time, in the open where I can.</p>
+      <PlatformList entries={personal} />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .wrap {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 8vw, 6rem);
+  }
+  .intro h1 {
+    font-size: clamp(2.6rem, 6vw, 4rem);
+  }
+  section + section {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+  h2 {
+    font-size: clamp(1.6rem, 3vw, 2rem);
+  }
+  .sub {
+    color: var(--muted);
+    margin: 0.4rem 0 1.25rem;
+  }
+</style>

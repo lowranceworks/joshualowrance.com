@@ -17,21 +17,24 @@ spec:
     - name: web
       image: localhost/joshualowrance.com:latest
       ports:
-        - containerPort: 3000
-          hostPort: 3000
+        - containerPort: 8080
+          hostPort: 8080
+      securityContext:
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: false
       resources:
         limits:
-          memory: "256Mi"
-          cpu: "500m"
+          memory: "64Mi"
+          cpu: "250m"
       readinessProbe:
         httpGet:
-          path: /
-          port: 3000
-        initialDelaySeconds: 5
+          path: /healthz
+          port: 8080
         periodSeconds: 5
       livenessProbe:
         httpGet:
-          path: /
-          port: 3000
-        initialDelaySeconds: 10
+          path: /healthz
+          port: 8080
+        initialDelaySeconds: 5
         periodSeconds: 10

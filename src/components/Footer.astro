@@ -1,0 +1,62 @@
+---
+import { primaryNav } from "../data/navigation";
+import { person } from "../data/profile";
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <nav aria-label="Footer">
+      <ul class="list-reset cluster cluster--24">
+        {
+          primaryNav.map((l) => (
+            <li>
+              <a class="link-secondary" href={l.href}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <ul class="list-reset cluster cluster--24" aria-label="Elsewhere">
+      <li><a class="link-secondary" href={`mailto:${person.email}`}>Email</a></li>
+      <li><a class="link-secondary" href={person.github}>GitHub</a></li>
+      <li><a class="link-secondary" href={person.linkedin}>LinkedIn</a></li>
+    </ul>
+    <p class="site-footer__copy">&copy; {year} {person.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--site-space-32);
+    border-top: 1px solid var(--site-color-divider);
+    background: var(--site-color-band-surface);
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+  .site-footer__inner {
+    display: grid;
+    gap: var(--site-space-16);
+  }
+  .site-footer__copy {
+    margin-top: var(--site-space-8);
+  }
+  @media (min-width: 768px) {
+    .site-footer__inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    .site-footer__copy {
+      grid-column: 1 / -1;
+    }
+  }
+  .site-footer a {
+    text-decoration: none;
+  }
+  .site-footer a:hover {
+    text-decoration: underline;
+  }
+</style>

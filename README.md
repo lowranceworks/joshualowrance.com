@@ -1,21 +1,17 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# joshualowrance.com
 
-## Getting Started
+Personal site and resume for Joshua Lowrance. Static [Astro](https://astro.build) site, served by unprivileged nginx from a container.
 
-First, run the development server:
+| Host | Serves |
+|---|---|
+| `joshualowrance.com` | The site |
+| `joshualowrance.com/resume` | The resume |
+| `resume.joshualowrance.com` | Short address for the resume: 301 to `https://joshualowrance.com/resume` |
+| `www.joshualowrance.com`, `lowranceworks.com`, `www.lowranceworks.com` | 301 to `https://joshualowrance.com` |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+npm install
+npm run dev     # http://localhost:4321
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See [docs/DEVELOPMENT.MD](docs/DEVELOPMENT.MD) for content, the resume PDF, and container testing.

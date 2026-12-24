@@ -1,0 +1,149 @@
+---
+import Base from "../layouts/Base.astro";
+import Button from "../components/ui/Button.astro";
+import PageHeader from "../components/ui/PageHeader.astro";
+import { experience } from "../data/profile";
+
+const intro =
+  "Over eight years of engineering experience building internal developer platforms, automating infrastructure, and establishing scalable software delivery systems across enterprise and multi-cloud environments.";
+
+// The two most recent roles carry the platform engineering work, so they get more room.
+const prominent = 2;
+---
+
+<Base title="Experience" description={intro}>
+  <div class="container page-body">
+    <PageHeader title="Experience" description={intro} />
+
+    <section aria-labelledby="experience-heading">
+      <h2 id="experience-heading" class="section-title">Professional experience</h2>
+      <ol class="timeline">
+        {
+          experience.map((job, i) => (
+            <li class:list={["timeline__item", { "timeline__item--current": i === 0, recent: i < prominent }]}>
+              <p class="timeline__when">
+                <span>{job.start} –</span> <span>{job.end}</span>
+              </p>
+              <article class="timeline__body job">
+                <h3>{job.role}</h3>
+                <p class="where">{job.company}</p>
+                <p class="overview">{job.overview}</p>
+                <ul class="highlights">
+                  {job.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+                {job.focus && (
+                  <p class="focus">
+                    <span class="site-typography-label">Areas of focus</span> {job.focus.join(", ")}
+                  </p>
+                )}
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="card closing stack stack--16" aria-labelledby="explore-heading">
+      <h2 id="explore-heading">Explore my work</h2>
+      <p>
+        My professional experience extends beyond infrastructure operations into designing and building platforms that
+        automate work, standardize engineering practices, and enable developer self-service.
+      </p>
+      <div class="button-set">
+        <Button href="/resume">View resume</Button>
+        <Button href="/contact" variant="secondary">Get in touch</Button>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .section-title {
+    margin-bottom: var(--site-space-32);
+  }
+  .timeline__when span {
+    white-space: nowrap;
+  }
+  .job {
+    max-width: 48rem;
+    padding-bottom: var(--site-space-48);
+  }
+  .where {
+    margin-top: var(--site-space-4);
+    color: var(--hds-foreground-color-faint);
+  }
+  .overview {
+    margin-top: var(--site-space-12);
+  }
+  .highlights {
+    margin: var(--site-space-12) 0 0;
+    padding-left: var(--site-space-24);
+    color: var(--hds-foreground-color-primary);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+  .highlights li + li {
+    margin-top: var(--site-space-8);
+  }
+  .highlights li::marker {
+    color: var(--hds-foreground-color-faint);
+  }
+  .focus {
+    margin-top: var(--site-space-16);
+    color: var(--hds-foreground-color-faint);
+    font-size: var(--hds-typography-body-200-font-size);
+    line-height: var(--hds-typography-body-200-line-height);
+  }
+  .focus span {
+    display: block;
+    margin-bottom: var(--site-space-4);
+  }
+
+  /* Recent platform roles: Display 400 titles and body-size highlights. */
+  .recent h3 {
+    font-size: var(--hds-typography-display-400-font-size);
+    line-height: var(--hds-typography-display-400-line-height);
+    letter-spacing: var(--hds-typography-display-400-letter-spacing);
+  }
+  .recent .highlights {
+    font-size: var(--hds-typography-body-300-font-size);
+    line-height: var(--hds-typography-body-300-line-height);
+  }
+  .recent .job {
+    padding-bottom: var(--site-space-64);
+  }
+
+  /* The rail markers center on Display 300 titles; recent roles use 400. */
+  @media (min-width: 768px) {
+    .recent :global(.timeline__body)::before {
+      top: calc(
+        (var(--hds-typography-display-400-font-size) * var(--hds-typography-display-400-line-height) - var(--site-space-12)) /
+          2
+      );
+    }
+    .recent .timeline__when {
+      padding-top: calc(
+        (
+            var(--hds-typography-display-400-font-size) * var(--hds-typography-display-400-line-height) -
+              var(--hds-typography-body-200-font-size) * var(--hds-typography-body-200-line-height)
+          ) / 2
+      );
+    }
+  }
+
+  .closing {
+    margin-top: var(--site-space-48);
+    padding: var(--site-space-32);
+  }
+  .closing p {
+    max-width: var(--site-container-narrow-width);
+    color: var(--hds-foreground-color-faint);
+  }
+  @media (min-width: 768px) {
+    .closing {
+      padding: var(--site-space-48);
+    }
+  }
+</style>

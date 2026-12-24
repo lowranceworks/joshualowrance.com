@@ -1,0 +1,122 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Article from "../../layouts/Article.astro";
+import Diagram from "../../components/Diagram.astro";
+import { statusLabel } from "../../data/status";
+import { person } from "../../data/profile";
+
+export async function getStaticPaths() {
+  const platforms = await getCollection("platforms", (p) => !p.data.draft);
+  return platforms.map((entry) => ({ params: { slug: entry.id }, props: entry }));
+}
+
+type Props = CollectionEntry<"platforms">;
+const entry = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const external = (url: string) => /^https?:/.test(url);
+---
+
+<Article
+  title={d.title}
+  description={d.summary}
+  kicker={d.category}
+  backHref="/platforms"
+  backLabel="All platforms"
+>
+  <dl slot="meta" class="facts">
+    <div>
+      <dt>Status</dt>
+      <dd><span class="status" data-status={d.status}>{statusLabel[d.status]}</span></dd>
+    </div>
+    {
+      d.organization && (
+        <div>
+          <dt>Organization</dt>
+          <dd>{d.organization}</dd>
+        </div>
+      )
+    }
+    <div>
+      <dt>Role</dt>
+      <dd>{d.role}</dd>
+    </div>
+    <div>
+      <dt>Period</dt>
+      <dd>{d.period}</dd>
+    </div>
+    <div class="wide">
+      <dt>Technologies</dt>
+      <dd><ul class="tags">{d.stack.map((s) => <li>{s}</li>)}</ul></dd>
+    </div>
+  </dl>
+
+  {d.diagram && <Diagram slot="figure" caption={d.diagram.caption} columns={d.diagram.columns} />}
+
+  <Content />
+
+  {
+    (d.resources.length > 0 || d.private) && (
+      <>
+        <h2>Resources</h2>
+        {d.resources.length > 0 && (
+          <ul>
+            {d.resources.map((r) => (
+              <li>
+                <a href={r.url} rel={external(r.url) ? "noopener" : undefined}>
+                  {r.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {d.private && <p class="note">The main repository is private.</p>}
+      </>
+    )
+  }
+
+  <aside class="talk">
+    <p>Want to go deeper on the design decisions?</p>
+    <a class="button" href="/contact">Get in touch</a>
+    <a class="button" href={`mailto:${person.email}`}>{person.email}</a>
+  </aside>
+</Article>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem 2rem;
+    margin: 1.75rem 0 0;
+    font-size: 0.95rem;
+  }
+  .facts .wide {
+    grid-column: 1 / -1;
+  }
+  .facts dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-bottom: 0.2rem;
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .note {
+    color: var(--muted);
+  }
+  .talk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+  .talk p {
+    flex-basis: 100%;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.35rem;
+  }
+</style>

@@ -1,0 +1,67 @@
+/*
+ * Design tokens.
+ *
+ * --hds-*  Official Helios tokens from @hashicorp/design-system-tokens (classic
+ *          "products" bundle). Never redefine their meaning; hds-themes.css
+ *          only swaps their values per theme.
+ * --site-* Portfolio extensions for needs Helios has no token for (page-level
+ *          spacing, layout widths, long-form type). See docs/design-system.md.
+ */
+@import "@hashicorp/design-system-tokens/dist/products/css/tokens.css";
+
+:root {
+  /* Spacing: the Helios layout gap scale (Layout::Flex/Grid @gap values 0, 4,
+     8, 12, 16, 24, 32, 48, named in px), extended with 64 and 96 for
+     page-level section rhythm. */
+  --site-space-0: 0;
+  --site-space-4: 0.25rem;
+  --site-space-8: 0.5rem;
+  --site-space-12: 0.75rem;
+  --site-space-16: 1rem;
+  --site-space-24: 1.5rem;
+  --site-space-32: 2rem;
+  --site-space-48: 3rem;
+  --site-space-64: 4rem;
+  --site-space-96: 6rem;
+
+  /* Layout. The page container tops out at the Helios `lg` breakpoint. */
+  --site-container-width: 68rem; /* 1088px, HDS lg */
+  --site-container-narrow-width: 45rem; /* 720px: reading column */
+  --site-measure: 70ch;
+  --site-gutter: var(--site-space-16);
+  --site-section-space: var(--site-space-48);
+  --site-header-height: 4rem;
+
+  /* Typography extensions (Helios tops out at display-500, 30px). */
+  --site-typography-display-600-font-size: 1.875rem; /* 30px below md, 36px above */
+  --site-typography-display-600-line-height: 1.2;
+  --site-typography-display-600-letter-spacing: -0.5px;
+  --site-typography-lede-font-size: var(--hds-typography-display-300-font-size); /* 18px */
+  --site-typography-lede-line-height: 1.5556; /* 28px */
+  --site-typography-prose-font-size: 1.0625rem; /* 17px */
+  --site-typography-prose-line-height: 1.7647; /* 30px */
+
+  /* Motion. */
+  --site-motion-duration: 0.15s;
+  --site-motion-easing: ease-out;
+
+  /* Stacking. */
+  --site-z-header: 20;
+  --site-z-dropdown: 30;
+}
+
+/* Helios breakpoints: sm 480px, md 768px, lg 1088px, xl 1440px. CSS custom
+   properties can't be used in media queries, so the values are written out. */
+@media (min-width: 768px) {
+  :root {
+    --site-gutter: var(--site-space-24);
+    --site-typography-display-600-font-size: 2.25rem;
+  }
+}
+
+@media (min-width: 1088px) {
+  :root {
+    --site-gutter: var(--site-space-32);
+    --site-section-space: var(--site-space-64);
+  }
+}

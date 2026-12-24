@@ -1,0 +1,16 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/ui/PageHeader.astro";
+import ProjectGrid from "../../components/projects/ProjectGrid.astro";
+import { getProjects } from "../../lib/projects";
+import { projectsIntro } from "../../data/projects";
+
+const projects = await getProjects();
+---
+
+<Base title="Projects" description={projectsIntro}>
+  <div class="container page-body">
+    <PageHeader title="Projects" description={projectsIntro} />
+    <ProjectGrid projects={projects} headingLevel={2} />
+  </div>
+</Base>

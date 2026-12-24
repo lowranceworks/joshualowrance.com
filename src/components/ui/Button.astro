@@ -1,0 +1,43 @@
+---
+// Helios Button. Renders <a> when given an href, <button> otherwise. Extra
+// attributes (data-*, aria-*, download, disabled, …) pass through.
+import type { HTMLAttributes } from "astro/types";
+import Icon, { type IconName } from "./Icon.astro";
+
+type Props = (HTMLAttributes<"a"> & HTMLAttributes<"button">) & {
+  variant?: "primary" | "secondary";
+  size?: "medium" | "large";
+  icon?: IconName;
+  iconPosition?: "leading" | "trailing";
+};
+
+const {
+  variant = "primary",
+  size = "medium",
+  icon,
+  iconPosition = "leading",
+  href,
+  type = "button",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = ["button", `button--${variant}`, size === "large" && "button--large", className];
+const iconSize = size === "large" ? 24 : 16;
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...rest}>
+      {icon && iconPosition === "leading" && <Icon name={icon} size={iconSize} />}
+      <slot />
+      {icon && iconPosition === "trailing" && <Icon name={icon} size={iconSize} />}
+    </a>
+  ) : (
+    <button type={type} class:list={classes} {...rest}>
+      {icon && iconPosition === "leading" && <Icon name={icon} size={iconSize} />}
+      <slot />
+      {icon && iconPosition === "trailing" && <Icon name={icon} size={iconSize} />}
+    </button>
+  )
+}

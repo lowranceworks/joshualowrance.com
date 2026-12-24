@@ -1,0 +1,28 @@
+---
+// Title block for a project case study: back link, focus area, title,
+// subtitle, and summary. Built on the shared PageHeader.
+import PageHeader from "../ui/PageHeader.astro";
+import ProjectStatus from "./ProjectStatus.astro";
+import type { Project } from "../../lib/projects";
+
+interface Props {
+  project: Project;
+}
+const { title, subtitle, summary, category, status } = Astro.props.project.data;
+---
+
+<PageHeader title={title} description={summary} backHref="/projects" backLabel="All projects">
+  <p slot="eyebrow" class="site-typography-label">{category}</p>
+  <ProjectStatus slot="title-extra" status={status} context="detail" />
+  {subtitle && <p slot="subtitle" class="project-subtitle">{subtitle}</p>}
+</PageHeader>
+
+<style>
+  .project-subtitle {
+    margin-top: calc(-1 * var(--site-space-4));
+    color: var(--hds-foreground-color-primary);
+    font-size: var(--hds-typography-display-300-font-size);
+    line-height: var(--hds-typography-display-300-line-height);
+    font-weight: var(--hds-typography-font-weight-medium);
+  }
+</style>
