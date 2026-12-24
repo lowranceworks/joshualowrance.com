@@ -13,7 +13,7 @@
     "check": "astro check",
     "resume:pdf": "node scripts/resume-pdf.mjs",
     "og:image": "node scripts/og-image.mjs",
-    "test": "node --test test/",
+    "test": "node --test \"test/**/*.test.mjs\"",
     "tokens:themes": "node scripts/hds-themes.mjs"
   },
   "dependencies": {
