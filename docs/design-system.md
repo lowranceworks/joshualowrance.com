@@ -188,7 +188,7 @@ Conventions:
 - **States.** Hover, active, focus-visible, and disabled use the matching Helios component tokens. `:focus-visible` always shows a ring: 3px `--hds-focus-color-action-external` for controls (offset 2px on primary buttons, 0 on secondary buttons and inputs, as in HDS), and the 2px Link::Inline outline for text links.
 - **Icons** are decorative (`aria-hidden`). The control carries the accessible name. To add one, import its `-16` and `-24` SVGs in `ui/Icon.astro`.
 - **Interactive state is in ARIA.** Pressed and expanded state use `aria-pressed` / `aria-expanded`, and CSS styles those attributes, so markup, scripts, and styles can't disagree.
-- **Navigation** reads like Helios Tabs: a 3px `--hds-tabs-indicator-height` bar in the action color marks `aria-current="page"`.
+- **Navigation** reads like Helios Tabs: a 3px `--hds-tabs-indicator-height` bar in the action color marks `aria-current="page"`. Below `md` the links collapse behind a menu button (a disclosure: `aria-expanded`, Escape closes and returns focus) and open as a vertical list with the indicator on the leading edge; the single-row header is sticky. Without JavaScript the button stays hidden and the links wrap.
 
 ## Accessibility
 

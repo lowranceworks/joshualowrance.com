@@ -26,7 +26,7 @@ import { personJsonLd } from "../data/seo";
         </p>
       </div>
       <div class="photo">
-        <Image src={photo} alt={`Portrait of ${person.name}`} widths={[240, 360, 480]} sizes="(min-width: 48rem) 12rem, 50vw" />
+        <Image src={photo} alt={`Portrait of ${person.name}`} widths={[240, 360, 480]} sizes="12rem" />
       </div>
     </header>
 
@@ -100,8 +100,10 @@ import { personJsonLd } from "../data/seo";
     align-items: center;
     margin-bottom: var(--site-space-48);
   }
+  /* Phones: portrait centered above the text. */
   .photo {
     grid-row: 1;
+    justify-self: center;
     width: min(50%, 12rem);
   }
   /* Same treatment as the home page portrait. */

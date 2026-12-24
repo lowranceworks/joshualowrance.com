@@ -1,14 +1,29 @@
 ---
+import Icon from "./ui/Icon.astro";
 import ThemeSwitcher from "./ui/ThemeSwitcher.astro";
 import { isCurrent, primaryNav } from "../data/navigation";
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
-<header class="site-header">
+<header class="site-header" data-site-header>
   <div class="container site-header__bar">
     <a class="site-header__home" href="/" aria-current={path === "/" ? "page" : undefined}>Joshua Lowrance</a>
-    <nav class="site-nav" aria-label="Main">
+    <!-- Phones only. Hidden until the script runs, so without JavaScript the
+         links stay visible (wrapped) instead of locked behind a dead button. -->
+    <button
+      type="button"
+      class="button button--secondary site-menu-toggle"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      hidden
+      data-menu-toggle
+    >
+      <Icon name="menu" class="site-menu-toggle__open" />
+      <Icon name="x" class="site-menu-toggle__close" />
+      <span class="visually-hidden">Menu</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul class="list-reset">
         {
           primaryNav.map((l) => (
@@ -26,8 +41,6 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 </header>
 
 <style>
-  /* Sticky from tablet up. On phones the two-row header would cover too much
-     of the screen, so it scrolls away with the page. */
   .site-header {
     position: relative;
     top: 0;
@@ -36,16 +49,17 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     border-bottom: 1px solid var(--site-color-divider);
   }
 
-  /* Small screens: name and theme on the first row, navigation below. */
+  /* Small screens: name, menu, and theme on one row; the navigation opens
+     below them. */
   .site-header__bar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: minmax(var(--site-header-height), auto) auto;
     grid-template-areas:
-      "home theme"
-      "nav nav";
+      "home menu theme"
+      "nav nav nav";
     align-items: center;
-    column-gap: var(--site-space-16);
-    padding-top: var(--site-space-12);
+    column-gap: var(--site-space-8);
   }
 
   .site-header__home {
@@ -70,18 +84,32 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     grid-area: theme;
   }
 
+  .site-menu-toggle {
+    grid-area: menu;
+    padding-inline: var(--site-space-8);
+  }
+
+  .site-menu-toggle[hidden] {
+    display: none;
+  }
+
+  .site-menu-toggle[aria-expanded="false"] :global(.site-menu-toggle__close),
+  .site-menu-toggle[aria-expanded="true"] :global(.site-menu-toggle__open) {
+    display: none;
+  }
+
   .site-nav {
     grid-area: nav;
     min-width: 0;
-    margin-top: var(--site-space-4);
   }
 
-  /* Small screens: links wrap onto a second row so every destination stays
-     visible (no hidden horizontal scroll). */
+  /* Without JavaScript: links wrap onto extra rows so every destination stays
+     visible. */
   .site-nav ul {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--site-space-4);
+    margin-inline: calc(-1 * var(--site-space-8));
+    padding-bottom: var(--site-space-4);
   }
 
   /* Links read like Helios Tabs: an indicator marks the current page. */
@@ -89,8 +117,8 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     display: flex;
     align-items: center;
     min-height: 2.75rem;
-    padding-inline: var(--site-space-12);
-    border-radius: var(--hds-border-radius-small) var(--hds-border-radius-small) 0 0;
+    padding-inline: var(--site-space-8);
+    border-radius: var(--hds-border-radius-small);
     color: var(--hds-foreground-color-primary);
     font-size: var(--hds-typography-body-200-font-size);
     line-height: var(--hds-typography-body-200-line-height);
@@ -98,20 +126,6 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     text-decoration: none;
     white-space: nowrap;
     box-shadow: inset 0 calc(-1 * var(--hds-tabs-indicator-height)) 0 transparent;
-  }
-
-  .site-nav li:first-child a {
-    margin-left: calc(-1 * var(--site-space-12));
-  }
-
-
-  @media (max-width: 767px) {
-    .site-nav a {
-      padding-inline: var(--site-space-8);
-    }
-    .site-nav li:first-child a {
-      margin-left: calc(-1 * var(--site-space-8));
-    }
   }
 
   .site-nav a:hover {
@@ -129,6 +143,37 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     outline-offset: calc(-1 * var(--hds-focus-ring-width-external));
   }
 
+  /* With JavaScript, on phones: the header is a single row, so it can stay
+     sticky. The menu opens as a vertical list; the current page is marked
+     with an indicator on the leading edge. */
+  @media (max-width: 767px) {
+    .site-header[data-menu-ready] {
+      position: sticky;
+    }
+
+    .site-header[data-menu-ready] .site-nav:not(.is-open) {
+      display: none;
+    }
+
+    .site-header[data-menu-ready] .site-nav ul {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      margin-inline: calc(-1 * var(--site-space-12));
+      padding-block: var(--site-space-4) var(--site-space-12);
+    }
+
+    .site-header[data-menu-ready] .site-nav a {
+      padding-inline: var(--site-space-12);
+      font-size: var(--hds-typography-body-300-font-size);
+      line-height: var(--hds-typography-body-300-line-height);
+      box-shadow: inset var(--hds-tabs-indicator-height) 0 0 transparent;
+    }
+
+    .site-header[data-menu-ready] .site-nav a[aria-current="page"] {
+      box-shadow: inset var(--hds-tabs-indicator-height) 0 0 var(--hds-foreground-color-action);
+    }
+  }
+
   @media (min-width: 768px) {
     .site-header {
       position: sticky;
@@ -136,29 +181,62 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
     .site-header__bar {
       grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-rows: minmax(var(--site-header-height), auto);
       grid-template-areas: "home nav theme";
-      min-height: var(--site-header-height);
-      padding-top: 0;
+      column-gap: var(--site-space-16);
+    }
+
+    .site-menu-toggle:not([hidden]) {
+      display: none;
     }
 
     .site-nav {
       align-self: stretch;
-      margin-top: 0;
       justify-self: end;
     }
 
     .site-nav ul {
       flex-wrap: nowrap;
       height: 100%;
+      margin-inline: 0;
+      padding-bottom: 0;
+      column-gap: var(--site-space-4);
     }
 
     .site-nav a {
       height: 100%;
+      padding-inline: var(--site-space-12);
       border-radius: 0;
-    }
-
-    .site-nav li:first-child a {
-      margin-left: 0;
     }
   }
 </style>
+
+<script>
+  // Phone menu: a disclosure. The toggle shows and hides the navigation; the
+  // links stay in the tab order right after it. Desktop layout ignores it.
+  for (const header of document.querySelectorAll<HTMLElement>("[data-site-header]")) {
+    const toggle = header.querySelector<HTMLButtonElement>("[data-menu-toggle]")!;
+    const nav = header.querySelector<HTMLElement>(".site-nav")!;
+
+    const open = (value: boolean, { focusToggle = false } = {}) => {
+      nav.classList.toggle("is-open", value);
+      toggle.setAttribute("aria-expanded", String(value));
+      if (!value && focusToggle) toggle.focus();
+    };
+
+    toggle.addEventListener("click", () => open(!nav.classList.contains("is-open")));
+    header.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) open(false, { focusToggle: true });
+    });
+    document.addEventListener("click", (e) => {
+      if (!header.contains(e.target as Node)) open(false);
+    });
+    // Reset when the viewport grows past the phone layout.
+    matchMedia("(min-width: 768px)").addEventListener("change", (e) => {
+      if (e.matches) open(false);
+    });
+
+    toggle.hidden = false;
+    header.dataset.menuReady = "";
+  }
+</script>
