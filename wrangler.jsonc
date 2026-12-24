@@ -1,12 +1,16 @@
-// Static assets only, no Worker script. Custom domains and redirects
-// (www, resume, lowranceworks.com) are owned by lowranceworks/cloudflare-terraform,
-// so this file sets no routes. The name is the contract with that repository.
+// Static assets only, no Worker script.
+// This file owns the Worker's custom domains: wrangler deploy makes them match
+// "routes" exactly, replacing any conflicting DNS records at those hostnames.
+// Redirects (www, resume, lowranceworks.com) and the placeholder DNS records
+// they need live in lowranceworks/dnscontrol-config, which must list the
+// AAAA 100:: record each custom domain creates or it will delete it.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "joshualowrance-com",
   "compatibility_date": "2026-12-24",
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [{ "pattern": "joshualowrance.com", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
