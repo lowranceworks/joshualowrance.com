@@ -1,9 +1,9 @@
 // Static assets only, no Worker script.
 // This file owns the Worker's custom domains: wrangler deploy makes them match
-// "routes" exactly, replacing any conflicting DNS records at those hostnames.
-// Redirects (www, resume, lowranceworks.com) and the placeholder DNS records
-// they need live in lowranceworks/dnscontrol-config, which must list the
-// AAAA 100:: record each custom domain creates or it will delete it.
+// "routes" exactly. Cloudflare refuses to attach a hostname that already has DNS
+// records (code 100117), so remove them in lowranceworks/dnscontrol-config first.
+// That repo IGNOREs the AAAA 100:: record each custom domain creates and owns the
+// redirects (www, resume, lowranceworks.com) and their placeholder records.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "joshualowrance-com",

@@ -127,8 +127,8 @@ CHROMIUM_PATH=/path/to/chromium npm run og:image
 
 The site is the `joshualowrance-com` Cloudflare Worker, which serves `dist/` as static assets with no Worker script. `deploy.yaml` runs `wrangler deploy` on every push to `main`.
 
-- **This repo** owns the Worker's content, behavior and custom domain: `wrangler.jsonc` (404 page, trailing slashes, the `joshualowrance.com` custom domain) and `public/_headers` (security and cache headers). `wrangler deploy` makes the Worker's custom domains match `routes` exactly, and in CI it replaces any conflicting DNS record at those hostnames.
-- **[`lowranceworks/dnscontrol-config`](https://github.com/lowranceworks/dnscontrol-config)** owns DNS and the `www`, `resume` and lowranceworks.com redirects. It lists the `AAAA @ 100::` record the custom domain creates; without it, DNSControl would delete that record.
+- **This repo** owns the Worker's content, behavior and custom domain: `wrangler.jsonc` (404 page, trailing slashes, the `joshualowrance.com` custom domain) and `public/_headers` (security and cache headers). `wrangler deploy` makes the Worker's custom domains match `routes` exactly. Cloudflare refuses to attach a hostname that already has DNS records (code 100117), so a new custom domain needs its records removed in dnscontrol-config first.
+- **[`lowranceworks/dnscontrol-config`](https://github.com/lowranceworks/dnscontrol-config)** owns DNS and the `www`, `resume` and lowranceworks.com redirects. It `IGNORE`s the `AAAA @ 100::` record the custom domain creates.
 - **[`lowranceworks/cloudflare-terraform`](https://github.com/lowranceworks/cloudflare-terraform)** owns the zones, zone settings and the deploy token.
 - URLs have no trailing slash (`trailingSlash: "never"`): `/about/` redirects to `/about`, matching the canonical URLs and the sitemap.
 
